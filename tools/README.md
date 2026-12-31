@@ -8,16 +8,21 @@
 powershell -ExecutionPolicy Bypass -File tools/speech.ps1   # один раз: записи речи
 node tools/mk.js                                            # один раз: тестовая дорожка
 . /n/android-tools/env.sh; gradle.bat :app:assembleDebug :testplayer:assembleDebug
-bash tools/scn.sh mute                                      # или cut, volume, volume-mid
+bash tools/scn.sh mute                                      # или cut, volume, volume-mid, voice, voice-band
 ```
 
 | Файл | Что делает |
 |---|---|
 | `scn.sh` | весь сценарий от запуска эмулятора до отчёта |
+| `voices.ps1`, `mktrans.js` | шесть голосов и дорожка, где они вступают поверх разной музыки (для voice и voice-band) |
+| `onset.js` | за сколько возвращается звук после первого слова и когда музыка снова заглушена |
 | `analyze.js` | сравнивает звук по участкам и сводит решения распознавания (0 дБ: звук не изменился) |
 | `sep.js` | насколько ослаблены голос и музыка, когда они звучат вместе |
 | `mk.js`, `speech.ps1` | тестовая дорожка и речь для неё |
 | `on.sh`, `run.sh` | то же по шагам на уже запущенном эмуляторе |
-| `cut.xml` | настройки с включённым режимом вырезания |
+| `cut.xml`, `voice.xml` | настройки: режим вырезания; «Не трогать звук», когда под музыку говорят |
+
+`BenchActivity` (только в отладочной сборке) прогоняет запись через обе модели и сохраняет оценки в таблицу:
+`am start -n tv.nomusic/.BenchActivity --es file ИМЯ.wav`.
 
 `audio/` и `out/` создаются скриптами и в репозиторий не попадают.

@@ -1,12 +1,11 @@
 package tv.nomusic
 
-import android.app.Activity
 import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.ScrollView
 
 /** Список приложений: где следить за музыкой, а где не трогать звук. */
-class AppsActivity : Activity() {
+class AppsActivity : LocalActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val prefs = Prefs(this)

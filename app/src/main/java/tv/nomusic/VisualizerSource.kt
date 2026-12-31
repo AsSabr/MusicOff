@@ -89,7 +89,7 @@ class VisualizerSource(private val ring: FloatRing) {
         captureSize = Visualizer.getCaptureSizeRange()[1]
         scalingMode = Visualizer.SCALING_MODE_AS_PLAYED
         measurementMode = Visualizer.MEASUREMENT_MODE_PEAK_RMS
-        check(setEnabled(true) == Visualizer.SUCCESS) { "Visualizer не включился" }
+        check(setEnabled(true) == Visualizer.SUCCESS) { "Visualizer did not start" }
     }
 
     private fun read(vis: Visualizer) {

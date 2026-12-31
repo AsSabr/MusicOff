@@ -1,5 +1,6 @@
 package tv.nomusic
 
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
@@ -7,8 +8,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -17,6 +20,7 @@ import android.widget.Toast
 import tv.nomusic.GuardState.Phase
 
 class MainActivity : GuardActivity() {
+    override val screen = GuardState.Screen.MAIN
     private lateinit var prefs: Prefs
     private lateinit var status: TextView
     private lateinit var detail: TextView
@@ -24,11 +28,15 @@ class MainActivity : GuardActivity() {
     private lateinit var musicBar: ProgressBar
     private lateinit var speechBar: ProgressBar
     private lateinit var toggle: Row
+    private lateinit var language: Row
     private lateinit var mode: Row
     private lateinit var sensitivity: Row
     private lateinit var mixed: Row
     private lateinit var apps: Row
+    private lateinit var fastVoice: Row
+    private lateinit var icon: Row
     private lateinit var badge: Row
+    private lateinit var debug: Row
     private lateinit var autostart: Row
     private lateinit var overlayAccess: Row
     private lateinit var usageAccess: Row
@@ -49,12 +57,17 @@ class MainActivity : GuardActivity() {
         root.addView(ScrollView(this).apply { addView(rows()); isVerticalScrollBarEnabled = false },
             if (wide) LinearLayout.LayoutParams(0, MATCH_PARENT, 1.25f) else LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
-        toggle.requestFocus()
+        // После смены языка экран создаётся заново: остаёмся на той же строке.
+        (if (state == null) toggle else language).requestFocus()
     }
 
     private fun statusPanel() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        addView(Ui.text(context, getString(R.string.app_name), 28f, bold = true))
+        addView(LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(ImageView(context).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
+            addView(Ui.text(context, getString(R.string.app_name), 27f, bold = true).apply { setPadding(Ui.dp(context, 14), 0, Ui.dp(context, 14), 0) })
+        })
         status = Ui.text(context, "", 21f, bold = true).also { addView(it, top(18)) }
         detail = Ui.text(context, "", 14f, Ui.DIM).also { addView(it, top(4)) }
         addView(Ui.text(context, getString(R.string.music), 14f, Ui.DIM), top(18))
@@ -71,6 +84,7 @@ class MainActivity : GuardActivity() {
         orientation = LinearLayout.VERTICAL
         fun row(title: Int, click: () -> Unit) = Row(context, getString(title), click).also { addView(it) }
         toggle = row(R.string.turn_on) { if (GuardState.current.phase == Phase.OFF) startGuard() else GuardService.stop(context) }
+        language = row(R.string.language) { chooseLanguage() }
         mode = row(R.string.mode) {
             prefs.mode = if (prefs.mode == Mode.MUTE) Mode.CUT else Mode.MUTE
             changed()
@@ -78,11 +92,28 @@ class MainActivity : GuardActivity() {
         }
         sensitivity = row(R.string.sensitivity) { prefs.sensitivity = (prefs.sensitivity + 1) % 3; changed() }
         mixed = row(R.string.mixed) { prefs.mixedAction = Action.entries[(prefs.mixedAction.ordinal + 1) % 3]; changed() }
+        fastVoice = row(R.string.fast_voice) { prefs.fastVoice = !prefs.fastVoice; changed() }
         apps = row(R.string.apps) { startActivity(Intent(context, AppsActivity::class.java)) }
+        icon = row(R.string.icon) { prefs.icon = !prefs.icon; changed() }
         badge = row(R.string.badge) { prefs.overlay = !prefs.overlay; changed() }
+        debug = row(R.string.debug) { prefs.debug = !prefs.debug; changed() }
         autostart = row(R.string.autostart) { prefs.autoStart = !prefs.autoStart; changed() }
         overlayAccess = row(R.string.access_overlay) { openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "SYSTEM_ALERT_WINDOW") }
         usageAccess = row(R.string.access_usage) { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, "GET_USAGE_STATS") }
+    }
+
+    private fun chooseLanguage() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.language)
+            .setSingleChoiceItems(Lang.names.toTypedArray(), Lang.codes.indexOf(prefs.lang)) { dialog, i ->
+                dialog.dismiss()
+                if (prefs.lang != Lang.codes[i]) {
+                    prefs.lang = Lang.codes[i]
+                    if (GuardState.current.phase != Phase.OFF) GuardService.reload(this)
+                    recreate()
+                }
+            }
+            .show()
     }
 
     private fun changed() {
@@ -96,28 +127,23 @@ class MainActivity : GuardActivity() {
         mixed.value = resources.getStringArray(R.array.mixed)[prefs.mixedAction.ordinal]
         val n = prefs.excluded.size
         apps.value = if (n == 0) getString(R.string.apps_all) else getString(R.string.apps_excluded, n)
-        badge.value = onOff(prefs.overlay)
+        language.value = Lang.names[Lang.codes.indexOf(prefs.lang)]
+        fastVoice.value = getString(if (prefs.fastVoice) R.string.fast_voice_on else R.string.fast_voice_off)
+        icon.value = onScreen(prefs.icon)
+        badge.value = onScreen(prefs.overlay)
+        debug.value = onScreen(prefs.debug)
         autostart.value = if (prefs.autoStart && !Autostart.allowed(this)) getString(R.string.autostart_blocked) else onOff(prefs.autoStart)
         overlayAccess.value = access(Settings.canDrawOverlays(this), R.string.access_overlay_why)
         usageAccess.value = access(Apps.hasUsageAccess(this), R.string.access_usage_why)
     }
 
+    private fun onScreen(v: Boolean) = if (v && !Settings.canDrawOverlays(this)) getString(R.string.autostart_blocked) else onOff(v)
     private fun onOff(v: Boolean) = getString(if (v) R.string.on else R.string.off)
     private fun access(ok: Boolean, why: Int) = if (ok) getString(R.string.granted) else getString(why)
 
     private fun render(s: GuardState.Snapshot) {
         toggle.title = getString(if (s.phase == Phase.OFF) R.string.turn_on else R.string.turn_off)
-        status.setText(
-            when (s.phase) {
-                Phase.OFF -> R.string.st_off
-                Phase.IDLE -> R.string.st_idle
-                Phase.LISTENING -> R.string.st_listening
-                Phase.MUTED -> R.string.st_muted
-                Phase.FILTERED -> R.string.st_filtered
-                Phase.CUTTING -> R.string.st_cutting
-                Phase.EXCLUDED -> R.string.st_excluded
-            }
-        )
+        status.setText(Diagnostics.phaseText(s.phase))
         detail.text = listOfNotNull(
             s.app?.let { getString(R.string.now_app, it) },
             if (s.inferMs > 0) getString(R.string.infer, s.inferMs) else null
@@ -125,6 +151,7 @@ class MainActivity : GuardActivity() {
         musicBar.progress = (s.music * 100).toInt()
         speechBar.progress = (s.speech * 100).toInt()
         note.text = s.note ?: if (s.phase == Phase.OFF) getString(R.string.privacy) else ""
+        note.setTextColor(if (s.note != null) Ui.WARN else Ui.DIM)
     }
 
     private fun openSettings(action: String, op: String) {

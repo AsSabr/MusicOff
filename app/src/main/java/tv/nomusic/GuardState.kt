@@ -6,7 +6,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 /** Текущее состояние защиты для экрана приложения. */
 object GuardState {
-    enum class Phase { OFF, IDLE, LISTENING, MUTED, FILTERED, CUTTING, EXCLUDED }
+    enum class Phase { OFF, IDLE, LISTENING, MUTED, FILTERED, CUTTING, EXCLUDED, SPEECH }
 
     data class Snapshot(
         val phase: Phase = Phase.OFF,
@@ -16,6 +16,10 @@ object GuardState {
         val inferMs: Int = 0,
         val note: String? = null,
     )
+
+    /** Какой из наших экранов открыт: окна поверх него располагаются так, чтобы ничего не закрыть. */
+    enum class Screen { NONE, MAIN, OTHER }
+    @Volatile var screen = Screen.NONE
 
     @Volatile var current = Snapshot()
         private set

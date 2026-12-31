@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_text">Sesi dinliyor ve müziği kaldırıyor</string>
+    <string name="turn_on">Aç</string>
+    <string name="turn_off">Kapat</string>
+    <string name="music">Müzik</string>
+    <string name="speech">Konuşma</string>
+    <string name="on">Açık</string>
+    <string name="off">Kapalı</string>
+    <string name="granted">İzin verildi</string>
+    <string name="language">Dil</string>
+    <string name="st_off">Kapalı</string>
+    <string name="st_idle">Ses bekleniyor</string>
+    <string name="st_listening">Dinliyor: müzik yok</string>
+    <string name="st_muted">Müzik susturuldu</string>
+    <string name="st_filtered">Müzikli konuşma: ses korunuyor</string>
+    <string name="st_speech">Müzikli konuşma: ses açık</string>
+    <string name="st_cutting">Müzik çıkarılıyor, konuşma kalıyor</string>
+    <string name="st_excluded">Bu uygulamaya dokunulmuyor</string>
+    <string name="now_app">Şu an: %1$s</string>
+    <string name="infer">Kontrol: %1$d ms</string>
+    <string name="privacy">Ses yalnızca bu cihazda işlenir; kaydedilmez ve hiçbir yere gönderilmez.</string>
+    <string name="mode">Mod</string>
+    <string name="mode_mute">Müziği sustur</string>
+    <string name="mode_cut">Konuşmanın altındaki müziği çıkar (deneysel)</string>
+    <string name="sensitivity">Hassasiyet</string>
+    <string name="mixed">Müzik üzerinde konuşulduğunda</string>
+    <string name="fast_voice">Sesin geri gelmesi</string>
+    <string name="fast_voice_on">Hızlı: ilk kelimeden itibaren</string>
+    <string name="fast_voice_off">Temkinli: yaklaşık yarım saniye sonra</string>
+    <string name="apps">Uygulamalar</string>
+    <string name="apps_all">Hepsi izleniyor</string>
+    <string name="apps_excluded">Dokunulmayan: %1$d</string>
+    <string name="apps_hint">Bir uygulamanın izlenmesini açmak veya kapatmak için OK tuşuna basın.</string>
+    <string name="apps_hint_access">İstisnaların çalışması için ana ekrandan kullanım erişimine izin verin.</string>
+    <string name="app_watch">Müziği kaldır</string>
+    <string name="app_skip">Sese dokunma</string>
+    <string name="app_media">"  ·  medya"</string>
+    <string name="icon">Uygulama açıkken köşede simge</string>
+    <string name="badge">Müzik kaldırıldığında ekranda bildirim</string>
+    <string name="debug">Uygulamaların üzerinde hata ayıklama penceresi</string>
+    <string name="autostart">TV açıldığında başlat</string>
+    <string name="autostart_blocked">“Diğer uygulamaların üzerinde göster” izni gerekli</string>
+    <string name="access_overlay">Erişim: diğer uygulamaların üzerinde göster</string>
+    <string name="access_overlay_why">Simge, bildirim ve otomatik başlatma için gerekli</string>
+    <string name="access_usage">Erişim: kullanım istatistikleri</string>
+    <string name="access_usage_why">Seçilen uygulamalara dokunmamak için gerekli</string>
+    <string name="overlay_hello">MusicOff açık. Kapatmak için uygulamayı açın</string>
+    <string name="overlay_muted">Müzik susturuldu</string>
+    <string name="overlay_filtered">Müzik kısıldı</string>
+    <string name="overlay_cutting">Müzik çıkarılıyor</string>
+    <string name="dbg_title">MusicOff %1$s · hata ayıklama</string>
+    <string name="dbg_hears">Duyduğu: %1$s</string>
+    <string name="dbg_level">Seviye: %1$d dB</string>
+    <string name="dbg_by_effect">ses efektiyle susturur</string>
+    <string name="dbg_by_volume">ses seviyesiyle susturur (yedek)</string>
+    <string name="dbg_by_cut">müziği çıkarır</string>
+    <string name="dbg_times">Kontrol: %1$d ms  ·  geçiş: %2$d ms</string>
+    <string name="dbg_fast">Hızlı ses: %1$s</string>
+    <string name="dbg_fast_load">açık, yük %%%1$d</string>
+    <string name="dbg_fast_slow">kapalı, TV yetişemiyor</string>
+    <string name="denied">Ses kaydı izni olmadan uygulama müziği duyamaz</string>
+    <string name="denied_settings">Uygulama ayarlarından “Mikrofon” iznini verin: bu izin olmadan müzik tanınamaz</string>
+    <string name="note_visualizer">TV sesi dinlenemiyor: %1$s</string>
+    <string name="note_no_signal">TV ses çalıyor ama uygulama duyamıyor. Ses büyük olasılıkla Dolby veya DTS olarak alıcıya gidiyor: TV ses ayarlarında PCM veya Stereo seçin.</string>
+    <string name="note_cut_old">Müzik çıkarma Android 10 ve üzerinde çalışır. Şimdilik müzik susturuluyor.</string>
+    <string name="note_cut_dump">Müziği çıkarmak için bilgisayarda bir kez çalıştırın:\nadb shell pm grant tv.nomusic android.permission.DUMP\nŞimdilik müzik susturuluyor.</string>
+    <string name="note_cut_consent">Ses yakalama onayı yok. Şimdilik müzik susturuluyor.</string>
+    <string-array name="sensitivity">
+        <item>Düşük: yalnızca belirgin müzik</item>
+        <item>Orta</item>
+        <item>Yüksek: kısık müzik bile</item>
+    </string-array>
+    <string-array name="mixed">
+        <item>Sese dokunma</item>
+        <item>Ses bandını koru, bas ve zilleri kes</item>
+        <item>Konuşmayla birlikte sustur</item>
+    </string-array>
+</resources>

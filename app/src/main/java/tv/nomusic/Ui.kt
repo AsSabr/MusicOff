@@ -39,10 +39,10 @@ class Row(context: Context, title: String, onClick: () -> Unit) : LinearLayout(c
 }
 
 object Ui {
-    const val BG = 0xFF10141B.toInt()
-    const val CARD = 0xFF1B222D.toInt()
-    const val ACCENT = 0xFF2F6FED.toInt()
-    const val DIM = 0xFFAEB9C9.toInt()
+    const val BG = 0xFF0D1024.toInt()
+    const val CARD = 0xFF1A1F3D.toInt()
+    const val ACCENT = 0xFF6A3DF0.toInt()
+    const val DIM = 0xFFB4B9D6.toInt()
     const val WARN = 0xFFFFC46B.toInt()
 
     fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()

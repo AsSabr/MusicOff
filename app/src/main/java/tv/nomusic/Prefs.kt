@@ -9,7 +9,18 @@ class Prefs(context: Context) {
 
     var enabled by bool("enabled", false)
     var autoStart by bool("autostart", true)
+    /** Подпись, когда музыка убрана. */
     var overlay by bool("overlay", true)
+    /** Значок в углу всё время, пока приложение работает. */
+    var icon by bool("icon", true)
+    /** Окно отладки. Включено, пока приложение испытывают; перед окончательной версией убрать. */
+    var debug by bool("debug", true)
+    /** Возвращать звук по быстрому признаку голоса, не дожидаясь основной модели. */
+    var fastVoice by bool("fastVoice", true)
+
+    var lang: String
+        get() = p.getString("lang", null)?.takeIf { it in Lang.codes } ?: Lang.codes[0]
+        set(v) = p.edit().putString("lang", v).commit().let { }
 
     var mode: Mode
         get() = Mode.entries[p.getInt("mode", 0).coerceIn(0, 1)]

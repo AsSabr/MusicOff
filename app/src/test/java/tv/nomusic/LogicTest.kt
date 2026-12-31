@@ -55,6 +55,68 @@ class LogicTest {
         assertEquals(Verdict.CLEAN, d.update(0f, 0f, 0f, true, 2100))
     }
 
+    @Test fun `быстрый голос возвращает звук сразу, модель его подтверждает`() {
+        val d = Decider(0.4f)
+        assertEquals(Verdict.CLEAN, d.voice(0)) // музыки нет: нечего возвращать
+        assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 100))
+        assertEquals(Verdict.MIXED, d.voice(2000))
+        assertTrue(d.onTrial)
+        assertEquals(Verdict.MIXED, d.update(0.9f, 0.02f, 0f, false, 2200, shortSpeech = true))
+        assertTrue(!d.onTrial)
+        assertEquals(Verdict.MIXED, d.update(0.9f, 0f, 0f, false, 3000)) // пауза между словами
+        assertEquals(Verdict.MIXED, d.voice(3000)) // голос ещё слышен
+        assertEquals(Verdict.MIXED, d.update(0.9f, 0f, 0f, false, 3800))
+        assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 4000))
+    }
+
+    @Test fun `неподтверждённый быстрый голос отменяется и ждёт всё дольше`() {
+        val d = Decider(0.4f)
+        var t = 0L
+        fun music(ms: Int): Verdict { var v = d.verdict; repeat(ms / 200) { t += 200; v = d.update(0.9f, 0f, 0f, false, t) }; return v }
+        music(2000)
+        assertEquals(Verdict.MIXED, d.voice(t))
+        assertEquals(Verdict.MUSIC, music(1000))
+        assertEquals(Verdict.MUSIC, d.voice(t)) // первые 4 с больше не верим
+        music(4000)
+        assertEquals(Verdict.MIXED, d.voice(t))
+        music(5000)
+        assertEquals(Verdict.MUSIC, d.voice(t)) // теперь ждём 8 с
+        music(5000)
+        assertEquals(Verdict.MIXED, d.voice(t))
+    }
+
+    @Test fun `под пение быстрый голос не срабатывает`() {
+        val d = Decider(0.4f)
+        d.update(0.9f, 0.01f, 0.05f, false, 0)
+        assertEquals(Verdict.MUSIC, d.voice(5000))
+        assertEquals(Verdict.MIXED, d.voice(8100))
+    }
+
+    @Test fun `доля голоса считается по последним 128 мс`() {
+        val g = VoiceGate()
+        repeat(20) { assertTrue(!g.push(0.01, 0.0005)) } // музыка: модель её убирает
+        val n = (1..20).first { g.push(0.02, 0.018) }
+        assertTrue("сработал через $n кадров", n in 2..5)
+        g.reset()
+        repeat(20) { assertTrue(!g.push(1e-9, 1e-9)) } // почти тишина
+        g.reset()
+        repeat(20) { assertTrue(!g.push(0.1, 0.001, quiet = true)) } // убавленная нами музыка
+        assertTrue((1..20).any { g.push(0.1, 0.012, quiet = true) })
+    }
+
+    @Test fun `кольцевой буфер отдаёт отсчёты по номеру`() {
+        val r = FloatRing(10)
+        val out = FloatArray(4)
+        r.write(FloatArray(7) { it.toFloat() }, 7)
+        assertTrue(r.read(2, out))
+        assertArrayEquals(floatArrayOf(2f, 3f, 4f, 5f), out, 0f)
+        assertTrue(!r.read(4, out)) // ещё не пришли
+        r.write(FloatArray(7) { 7f + it }, 7)
+        assertTrue(!r.read(3, out)) // уже затёрты
+        assertTrue(r.read(8, out))
+        assertArrayEquals(floatArrayOf(8f, 9f, 10f, 11f), out, 0f)
+    }
+
     @Test fun `убавленный нами звук сразу слушаем с нормализацией`() {
         val s = AutoScale()
         var t = 0L

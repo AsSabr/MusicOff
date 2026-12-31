@@ -27,6 +27,18 @@ class FloatRing(val capacity: Int) {
         total += n
     }
 
+    /** Копирует out.size отсчётов, начиная с отсчёта номер [from]; false, если они ещё не пришли или уже затёрты. */
+    @Synchronized
+    fun read(from: Long, out: FloatArray): Boolean {
+        if (from + out.size > total || total - from > capacity) return false
+        var p = Math.floorMod(pos - (total - from), capacity.toLong()).toInt()
+        for (i in out.indices) {
+            out[i] = buf[p]
+            if (++p == capacity) p = 0
+        }
+        return true
+    }
+
     /** Копирует последние out.size отсчётов; false, если столько ещё не накоплено. */
     @Synchronized
     fun latest(out: FloatArray): Boolean {

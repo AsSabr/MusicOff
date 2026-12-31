@@ -1,7 +1,6 @@
 package tv.nomusic
 
 import android.Manifest
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,7 +9,7 @@ import android.os.Build
 import android.os.Bundle
 
 /** Общий порядок запуска: разрешения -> согласие на захват (для вырезания) -> служба. */
-abstract class GuardActivity : Activity() {
+abstract class GuardActivity : LocalActivity() {
     protected open fun onGuardStarted() {}
     protected open fun onGuardDenied() {}
 

@@ -8,28 +8,46 @@ import android.util.Log
 enum class Action { PASS, VOICE_FILTER, MUTE }
 
 interface Muter {
+    /** Сколько миллисекунд заняло последнее переключение. */
+    val switchMs: Int
     fun apply(action: Action)
     fun release()
 }
 
-/** Заглушает общий звук эффектом DynamicsProcessing на сессии 0: без изменения громкости ТВ. */
+/**
+ * Заглушает общий звук эффектом DynamicsProcessing на сессии 0: без изменения громкости ТВ.
+ * Каждая команда эффекту идёт через звуковой сервер, на ТВ это небыстро, поэтому звук возвращаем одной
+ * командой, а эквалайзер для голоса ставим заранее, пока тихо. Плавность даёт сам эффект: он обрабатывает
+ * звук перекрывающимися отрезками.
+ */
 class EffectMuter private constructor(private val dp: DynamicsProcessing) : Muter {
     private var current = Action.PASS
+    private var voiceBand = false
+    /** Какой эквалайзер понадобится, когда под музыку заговорят. */
+    @Volatile var prepareVoiceBand = false
+    @Volatile override var switchMs = 0
+        private set
 
     @Synchronized
     override fun apply(action: Action) {
         if (action == current) return
-        val ramp = when {
-            action == Action.MUTE -> floatArrayOf(-12f, -30f, -60f, MUTE_DB)
-            current == Action.MUTE -> floatArrayOf(-30f, -12f, -4f, 0f)
-            else -> floatArrayOf(0f)
-        }
-        if (action != Action.MUTE) dp.setPreEqAllChannelsTo(if (action == Action.VOICE_FILTER) voiceEq() else flatEq())
-        for ((i, g) in ramp.withIndex()) {
-            dp.setInputGainAllChannelsTo(g)
-            if (i < ramp.size - 1) Thread.sleep(12)
+        val started = System.nanoTime()
+        if (action == Action.MUTE) dp.setInputGainAllChannelsTo(MUTE_DB)
+        else {
+            if (current == Action.MUTE) dp.setInputGainAllChannelsTo(0f)
+            equalize(action == Action.VOICE_FILTER)
         }
         current = action
+        switchMs = ((System.nanoTime() - started) / 1_000_000).toInt()
+        if (action == Action.MUTE) equalize(prepareVoiceBand)
+    }
+
+    private fun equalize(voice: Boolean) {
+        if (voice == voiceBand) return
+        val from = if (voiceBand) VOICE else FLAT
+        val to = if (voice) VOICE else FLAT
+        for (i in to.indices) if (to[i] != from[i]) dp.setPreEqBandAllChannelsTo(i, DynamicsProcessing.EqBand(true, CUTOFF[i], to[i]))
+        voiceBand = voice
     }
 
     @Synchronized
@@ -46,7 +64,7 @@ class EffectMuter private constructor(private val dp: DynamicsProcessing) : Mute
                 // Единственный вариант, который реализован в Android; второй при создании даёт ошибку.
                 DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2,
                 true, 4, false, 0, false, 0, false
-            ).setPreferredFrameDuration(10f).setPreEqAllChannelsTo(flatEq()).build()
+            ).setPreferredFrameDuration(10f).setPreEqAllChannelsTo(eq(FLAT)).build()
             val dp = DynamicsProcessing(1000, session, cfg)
             dp.enabled = true
             EffectMuter(dp)
@@ -55,17 +73,15 @@ class EffectMuter private constructor(private val dp: DynamicsProcessing) : Mute
             null
         }
 
-        private fun eq(vararg bands: Pair<Float, Float>) = DynamicsProcessing.Eq(true, true, bands.size).apply {
-            bands.forEachIndexed { i, (cutoff, gain) -> setBand(i, DynamicsProcessing.EqBand(true, cutoff, gain)) }
+        private fun eq(gains: FloatArray) = DynamicsProcessing.Eq(true, true, gains.size).apply {
+            gains.forEachIndexed { i, g -> setBand(i, DynamicsProcessing.EqBand(true, CUTOFF[i], g)) }
         }
 
         // Частоты выше последней полосы эффект не обрабатывает вовсе, даже общее усиление, поэтому берём с запасом.
-        private const val TOP = 100_000f
-
-        private fun flatEq() = eq(160f to 0f, 4000f to 0f, 7000f to 0f, TOP to 0f)
-
+        private val CUTOFF = floatArrayOf(160f, 4000f, 7000f, 100_000f)
+        private val FLAT = floatArrayOf(0f, 0f, 0f, 0f)
         /** Оставляет полосу голоса: убирает бас, ударные и тарелки. */
-        private fun voiceEq() = eq(160f to -40f, 4000f to 0f, 7000f to -8f, TOP to -40f)
+        private val VOICE = floatArrayOf(-40f, 0f, -8f, -40f)
     }
 }
 
@@ -77,9 +93,19 @@ class EffectMuter private constructor(private val dp: DynamicsProcessing) : Mute
 class VolumeMuter(context: Context, private val prefs: Prefs, private val onQuiet: (Boolean) -> Unit) : Muter {
     private val am = context.getSystemService(AudioManager::class.java)
 
+    @Volatile override var switchMs = 0
+        private set
+
     init { restore() } // если в прошлый раз нас закрыли посреди музыки
 
     override fun apply(action: Action) {
+        val started = System.nanoTime()
+        val was = prefs.savedVolume
+        set(action)
+        if (was != prefs.savedVolume) switchMs = ((System.nanoTime() - started) / 1_000_000).toInt()
+    }
+
+    private fun set(action: Action) {
         if (action == Action.MUTE) {
             if (prefs.savedVolume >= 0) return
             val v = am.getStreamVolume(AudioManager.STREAM_MUSIC)

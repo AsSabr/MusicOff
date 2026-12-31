@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_text">Слежу за звуком и убираю музыку</string>
+    <string name="turn_on">Включить</string>
+    <string name="turn_off">Выключить</string>
+    <string name="music">Музыка</string>
+    <string name="speech">Речь</string>
+    <string name="on">Включено</string>
+    <string name="off">Выключено</string>
+    <string name="granted">Разрешено</string>
+    <string name="language">Язык</string>
+    <string name="st_off">Выключено</string>
+    <string name="st_idle">Жду звук</string>
+    <string name="st_listening">Слушаю: музыки нет</string>
+    <string name="st_muted">Музыка заглушена</string>
+    <string name="st_filtered">Речь с музыкой: оставляю голос</string>
+    <string name="st_speech">Речь с музыкой: звук включён</string>
+    <string name="st_cutting">Вырезаю музыку, оставляю речь</string>
+    <string name="st_excluded">Это приложение не трогаю</string>
+    <string name="now_app">Сейчас: %1$s</string>
+    <string name="infer">Проверка: %1$d мс</string>
+    <string name="privacy">Звук обрабатывается только на этом устройстве, не записывается и никуда не отправляется.</string>
+    <string name="mode">Режим</string>
+    <string name="mode_mute">Заглушать музыку</string>
+    <string name="mode_cut">Вырезать музыку из-под речи (эксперимент)</string>
+    <string name="sensitivity">Чувствительность</string>
+    <string name="mixed">Если под музыку говорят</string>
+    <string name="fast_voice">Возврат голоса</string>
+    <string name="fast_voice_on">Быстро: с первого слова</string>
+    <string name="fast_voice_off">Осторожно: примерно на полсекунды позже</string>
+    <string name="apps">Приложения</string>
+    <string name="apps_all">Слежу за всеми</string>
+    <string name="apps_excluded">Не трогаю: %1$d</string>
+    <string name="apps_hint">Нажмите ОК, чтобы включить или отключить слежение за приложением.</string>
+    <string name="apps_hint_access">Чтобы исключения работали, дайте «Доступ к статистике использования» на главном экране.</string>
+    <string name="app_watch">Убирать музыку</string>
+    <string name="app_skip">Не трогать звук</string>
+    <string name="app_media">"  ·  мультимедиа"</string>
+    <string name="icon">Значок в углу, пока приложение работает</string>
+    <string name="badge">Подпись на экране, когда музыка убрана</string>
+    <string name="debug">Окно отладки поверх приложений</string>
+    <string name="autostart">Запускать при включении ТВ</string>
+    <string name="autostart_blocked">Нужен доступ «Поверх других приложений»</string>
+    <string name="access_overlay">Доступ: поверх других приложений</string>
+    <string name="access_overlay_why">Нужен для значка, подписи и автозапуска</string>
+    <string name="access_usage">Доступ: статистика использования</string>
+    <string name="access_usage_why">Нужен, чтобы не трогать выбранные приложения</string>
+    <string name="overlay_hello">MusicOff работает. Чтобы выключить, откройте приложение</string>
+    <string name="overlay_muted">Музыка заглушена</string>
+    <string name="overlay_filtered">Музыка приглушена</string>
+    <string name="overlay_cutting">Музыка вырезается</string>
+    <string name="dbg_title">MusicOff %1$s · отладка</string>
+    <string name="dbg_hears">Слышит: %1$s</string>
+    <string name="dbg_level">Уровень: %1$d дБ</string>
+    <string name="dbg_by_effect">глушит звуковым эффектом</string>
+    <string name="dbg_by_volume">глушит громкостью (запасной способ)</string>
+    <string name="dbg_by_cut">вырезает музыку</string>
+    <string name="dbg_times">Проверка: %1$d мс  ·  переключение: %2$d мс</string>
+    <string name="dbg_fast">Быстрый голос: %1$s</string>
+    <string name="dbg_fast_load">включён, нагрузка %1$d%%</string>
+    <string name="dbg_fast_slow">отключён, ТВ не успевает</string>
+    <string name="denied">Без разрешения на запись звука приложение не услышит музыку</string>
+    <string name="denied_settings">Разрешите «Микрофон» в настройках приложения: без этого музыку не распознать</string>
+    <string name="note_visualizer">Не удаётся послушать звук ТВ: %1$s</string>
+    <string name="note_no_signal">ТВ играет звук, но приложение его не слышит. Вероятно, он уходит на ресивер в Dolby или DTS: выберите в настройках звука ТВ формат PCM или «Стерео».</string>
+    <string name="note_cut_old">Вырезание работает с Android 10. Пока музыка заглушается.</string>
+    <string name="note_cut_dump">Для вырезания один раз выполните на компьютере:\nadb shell pm grant tv.nomusic android.permission.DUMP\nПока музыка заглушается.</string>
+    <string name="note_cut_consent">Нет согласия на захват звука. Пока музыка заглушается.</string>
+    <string-array name="sensitivity">
+        <item>Низкая: только явная музыка</item>
+        <item>Средняя</item>
+        <item>Высокая: даже тихая музыка</item>
+    </string-array>
+    <string-array name="mixed">
+        <item>Не трогать звук</item>
+        <item>Оставить полосу голоса, убрать бас и тарелки</item>
+        <item>Заглушать вместе с речью</item>
+    </string-array>
+</resources>

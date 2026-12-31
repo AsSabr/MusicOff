@@ -34,7 +34,16 @@ class GuardService : Service() {
     private var projection: MediaProjection? = null
     private var cut: CutEngine? = null
     private var worker: HandlerThread? = null
+    private var spotter: VoiceSpotter? = null
+    private lateinit var diagnostics: Diagnostics
+    /** Контекст на выбранном языке: из него берём все надписи. */
+    @Volatile private lateinit var ui: Context
+    private var lang = ""
     @Volatile private var verdict = Verdict.CLEAN
+    @Volatile private var scores: Scores? = null
+    @Volatile private var inferMs = 0
+    @Volatile private var silent = true
+    @Volatile private var shown = Phase.OFF
     @Volatile private var foreground: String? = null
     @Volatile private var excluded = emptySet<String>()
     @Volatile private var cutNote: String? = null
@@ -47,6 +56,9 @@ class GuardService : Service() {
         prefs = Prefs(this)
         overlay = Overlay(this)
         audio = getSystemService(AudioManager::class.java)
+        diagnostics = Diagnostics(packageManager.getPackageInfo(packageName, 0).versionName ?: "")
+        lang = prefs.lang
+        ui = Lang.wrap(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW)
         )
@@ -77,9 +89,11 @@ class GuardService : Service() {
     private fun startEngine() {
         lastHeardMs = SystemClock.elapsedRealtime()
         muter = openMuter()
+        overlay.greet()
         val src = VisualizerSource(visRing).also { it.start(); source = it }
         val cls = Classifier(this).also { classifier = it }
         detector = Detector(cls, decider, Detector.Input(visRing) { src.levelDb }, ::onResult).also { it.start() }
+        spotter = VoiceSpotter(this, { detector?.input }, ::voiceMatters, { src.quiet }, ::onVoice).also { it.start() }
         val t = HandlerThread("guard").also { it.start(); worker = it }
         val apps = ForegroundApp(this)
         val h = Handler(t.looper)
@@ -95,15 +109,15 @@ class GuardService : Service() {
     private fun setupCut(consent: Intent?) {
         cutNote = null
         if (prefs.mode != Mode.CUT) return closeCut()
-        if (Build.VERSION.SDK_INT < 29) { cutNote = getString(R.string.note_cut_old); return }
-        if (!Sessions.allowed(this)) { cutNote = getString(R.string.note_cut_dump); return }
-        if (consent == null) { if (cut == null) cutNote = getString(R.string.note_cut_consent); return }
+        if (Build.VERSION.SDK_INT < 29) { cutNote = ui.getString(R.string.note_cut_old); return }
+        if (!Sessions.allowed(this)) { cutNote = ui.getString(R.string.note_cut_dump); return }
+        if (consent == null) { if (cut == null) cutNote = ui.getString(R.string.note_cut_consent); return }
         closeCut()
         try {
             val mp = getSystemService(MediaProjectionManager::class.java).getMediaProjection(Activity.RESULT_OK, consent)!!
             mp.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() {
-                    if (projection === mp) { closeCut(); cutNote = getString(R.string.note_cut_consent) }
+                    if (projection === mp) { closeCut(); cutNote = ui.getString(R.string.note_cut_consent) }
                 }
             }, Handler(mainLooper))
             projection = mp
@@ -117,7 +131,7 @@ class GuardService : Service() {
             }.also { it.start() }
         } catch (e: RuntimeException) {
             Log.w("NoMusic", "projection: $e")
-            cutNote = getString(R.string.note_cut_consent)
+            cutNote = ui.getString(R.string.note_cut_consent)
         }
     }
 
@@ -138,12 +152,40 @@ class GuardService : Service() {
         excluded = prefs.excluded
         if (prefs.mode != Mode.CUT && cut != null) closeCut()
         if (prefs.mode != Mode.CUT) cutNote = null
-        if (!prefs.overlay) overlay.hide()
+        (muter as? EffectMuter)?.prepareVoiceBand = prefs.mixedAction == Action.VOICE_FILTER
+        fastVoice = prefs.fastVoice
+        if (lang != prefs.lang) {
+            lang = prefs.lang
+            ui = Lang.wrap(this)
+            goForeground(false)
+            if (cutNote != null) setupCut(null)
+        }
+        overlay.configure(ui, Overlay.Look(prefs.icon, prefs.overlay, prefs.debug))
+    }
+
+    @Volatile private var fastVoice = true
+
+    /** Быстрый признак голоса нужен, только когда музыка есть и речь под неё надо пропускать. */
+    private fun voiceMatters() = fastVoice && verdict != Verdict.CLEAN && !isExcluded() &&
+        (prefs.mixedAction != Action.MUTE || cut?.engaged == true)
+
+    private fun onVoice() {
+        if (decider.voice(SystemClock.elapsedRealtime()) != verdict) act(fast = true)
     }
 
     private fun isExcluded() = foreground?.let { it in excluded } ?: false
 
-    private fun onResult(v: Verdict, scores: Scores, inferMs: Int, silent: Boolean) {
+    private fun onResult(scores: Scores, inferMs: Int, silent: Boolean) {
+        this.scores = scores
+        this.inferMs = inferMs
+        this.silent = silent
+        act(fast = false)
+    }
+
+    /** Приводит звук в соответствие с последним решением. Вызывается из потоков распознавания и быстрого голоса. */
+    @Synchronized
+    private fun act(fast: Boolean) {
+        val v = decider.verdict
         verdict = v
         val cutting = cut?.engaged == true
         val skip = isExcluded()
@@ -159,17 +201,42 @@ class GuardService : Service() {
             cutting && v != Verdict.CLEAN -> if (v == Verdict.MIXED) Phase.CUTTING else Phase.MUTED
             action == Action.MUTE -> Phase.MUTED
             action == Action.VOICE_FILTER -> Phase.FILTERED
+            v == Verdict.MIXED -> Phase.SPEECH
             silent -> Phase.IDLE
             else -> Phase.LISTENING
         }
-        if (phase != GuardState.current.phase) Log.i("NoMusic", "phase=$phase music=${scores.music} speech=${scores.speech}")
-        if (prefs.overlay) overlay.show(phase)
-        publish(phase, scores.music, scores.speech, inferMs)
+        val s = scores
+        if (phase != shown) {
+            shown = phase
+            Log.i("NoMusic", "phase=$phase music=${s?.music} speech=${s?.speech} fast=$fast switch=${muter?.switchMs}")
+            diagnostics.event(ui.getString(Diagnostics.phaseText(phase)) + if (fast) " ⚡" else "")
+        }
+        publish(phase, s?.music ?: 0f, s?.speech ?: 0f, inferMs)
     }
 
-    private fun publish(phase: Phase, music: Float, speech: Float, inferMs: Int) = GuardState.publish(
-        GuardState.Snapshot(phase, music, speech, foreground?.let { Apps.label(this, it) }, inferMs, signalNote ?: cutNote)
-    )
+    private fun publish(phase: Phase, music: Float, speech: Float, inferMs: Int) {
+        val s = GuardState.Snapshot(phase, music, speech, foreground?.let { Apps.label(this, it) }, inferMs, signalNote ?: cutNote)
+        GuardState.publish(s)
+        overlay.show(phase, if (overlay.debug) diagnostics.text(ui, facts(s)) else null)
+    }
+
+    private fun facts(s: GuardState.Snapshot): Diagnostics.Facts {
+        val sp = spotter
+        return Diagnostics.Facts(
+            s, scores, detector?.input?.levelDb?.invoke() ?: VisualizerSource.SILENCE_DB,
+            when {
+                cut?.engaged == true -> R.string.dbg_by_cut
+                muter is VolumeMuter -> R.string.dbg_by_volume
+                else -> R.string.dbg_by_effect
+            },
+            muter?.switchMs ?: 0,
+            when {
+                !fastVoice || sp == null -> ui.getString(R.string.off)
+                sp.tooSlow -> ui.getString(R.string.dbg_fast_slow)
+                else -> ui.getString(R.string.dbg_fast_load, sp.load)
+            }
+        )
+    }
 
     private fun reopenMuter(e: RuntimeException) {
         Log.w("NoMusic", "muter: $e")
@@ -180,7 +247,8 @@ class GuardService : Service() {
     /** Файл force_volume в папке приложения включает запасной способ: нужен только для проверки. */
     private fun openMuter(): Muter {
         val forced = java.io.File(filesDir, "force_volume").exists()
-        return (if (forced) null else EffectMuter.open()) ?: VolumeMuter(this, prefs) { source?.quiet = it }
+        return (if (forced) null else EffectMuter.open())?.also { it.prepareVoiceBand = prefs.mixedAction == Action.VOICE_FILTER }
+            ?: VolumeMuter(this, prefs) { source?.quiet = it }
     }
 
     @Volatile private var signalNote: String? = null
@@ -191,23 +259,24 @@ class GuardService : Service() {
         val now = SystemClock.elapsedRealtime()
         if (s.levelDb > -90f || !audio.isMusicActive || cut?.engaged == true) lastHeardMs = now
         signalNote = when {
-            s.error != null -> getString(R.string.note_visualizer, s.error)
-            now - lastHeardMs > 6000 -> getString(R.string.note_no_signal)
+            s.error != null -> ui.getString(R.string.note_visualizer, s.error)
+            now - lastHeardMs > 6000 -> ui.getString(R.string.note_no_signal)
             else -> null
         }
         val c = GuardState.current
-        val note = signalNote ?: cutNote
-        if (c.phase == Phase.OFF) publish(Phase.IDLE, 0f, 0f, 0) else if (c.note != note) GuardState.publish(c.copy(note = note))
+        // Без звука решений нет, но значок и окно отладки должны быть на месте.
+        if (c.phase == Phase.OFF || (c.phase == Phase.IDLE && silent)) publish(Phase.IDLE, 0f, 0f, inferMs)
+        else if (c.note != (signalNote ?: cutNote)) publish(c.phase, c.music, c.speech, c.inferMs)
     }
 
     private fun goForeground(withProjection: Boolean) {
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_note_off)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_text))
+            .setContentText(ui.getString(R.string.notification_text))
             .setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
-            .addAction(Notification.Action.Builder(null, getString(R.string.turn_off),
+            .addAction(Notification.Action.Builder(null, ui.getString(R.string.turn_off),
                 PendingIntent.getService(this, 1, Intent(this, GuardService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)).build())
             .build()
         var type = 0
@@ -217,6 +286,7 @@ class GuardService : Service() {
     }
 
     override fun onDestroy() {
+        spotter?.stop()
         detector?.stop()
         detector = null
         closeCut()

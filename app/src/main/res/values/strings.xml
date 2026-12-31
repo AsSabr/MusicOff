@@ -1,66 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Без музыки</string>
-    <string name="notification_text">Слежу за звуком и убираю музыку</string>
-    <string name="turn_on">Включить</string>
-    <string name="turn_off">Выключить</string>
-    <string name="music">Музыка</string>
-    <string name="speech">Речь</string>
-    <string name="on">Включено</string>
-    <string name="off">Выключено</string>
-    <string name="granted">Разрешено</string>
-
-    <string name="st_off">Выключено</string>
-    <string name="st_idle">Жду звук</string>
-    <string name="st_listening">Слушаю: музыки нет</string>
-    <string name="st_muted">Музыка заглушена</string>
-    <string name="st_filtered">Речь с музыкой: оставляю голос</string>
-    <string name="st_cutting">Вырезаю музыку, оставляю речь</string>
-    <string name="st_excluded">Это приложение не трогаю</string>
-    <string name="now_app">Сейчас: %1$s</string>
-    <string name="infer">Проверка: %1$d мс</string>
-    <string name="privacy">Звук обрабатывается только на этом устройстве, не записывается и никуда не отправляется.</string>
-
-    <string name="mode">Режим</string>
-    <string name="mode_mute">Заглушать музыку</string>
-    <string name="mode_cut">Вырезать музыку из-под речи (эксперимент)</string>
-    <string name="sensitivity">Чувствительность</string>
+    <string name="app_name" translatable="false">MusicOff</string>
+    <string name="notification_text">Listening to the sound and removing music</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_off">Turn off</string>
+    <string name="music">Music</string>
+    <string name="speech">Speech</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="granted">Allowed</string>
+    <string name="language">Language</string>
+    <string name="st_off">Off</string>
+    <string name="st_idle">Waiting for sound</string>
+    <string name="st_listening">Listening: no music</string>
+    <string name="st_muted">Music muted</string>
+    <string name="st_filtered">Speech with music: keeping the voice</string>
+    <string name="st_speech">Speech with music: sound is on</string>
+    <string name="st_cutting">Removing music, keeping speech</string>
+    <string name="st_excluded">This app is left alone</string>
+    <string name="now_app">Now: %1$s</string>
+    <string name="infer">Check: %1$d ms</string>
+    <string name="privacy">Sound is processed only on this device. It is never recorded or sent anywhere.</string>
+    <string name="mode">Mode</string>
+    <string name="mode_mute">Mute music</string>
+    <string name="mode_cut">Remove music under speech (experimental)</string>
+    <string name="sensitivity">Sensitivity</string>
+    <string name="mixed">When people talk over music</string>
+    <string name="fast_voice">How the voice comes back</string>
+    <string name="fast_voice_on">Fast: from the first word</string>
+    <string name="fast_voice_off">Careful: about half a second later</string>
+    <string name="apps">Apps</string>
+    <string name="apps_all">Watching all of them</string>
+    <string name="apps_excluded">Left alone: %1$d</string>
+    <string name="apps_hint">Press OK to turn watching on or off for an app.</string>
+    <string name="apps_hint_access">For exclusions to work, allow usage access on the main screen.</string>
+    <string name="app_watch">Remove music</string>
+    <string name="app_skip">Leave the sound alone</string>
+    <string name="app_media">"  ·  media"</string>
+    <string name="icon">Icon in the corner while the app is on</string>
+    <string name="badge">On-screen message when music is removed</string>
+    <string name="debug">Debug window over other apps</string>
+    <string name="autostart">Start when the TV turns on</string>
+    <string name="autostart_blocked">Needs “Display over other apps” access</string>
+    <string name="access_overlay">Access: display over other apps</string>
+    <string name="access_overlay_why">Needed for the icon, messages and autostart</string>
+    <string name="access_usage">Access: usage statistics</string>
+    <string name="access_usage_why">Needed to leave the chosen apps alone</string>
+    <string name="overlay_hello">MusicOff is on. To turn it off, open the app</string>
+    <string name="overlay_muted">Music muted</string>
+    <string name="overlay_filtered">Music lowered</string>
+    <string name="overlay_cutting">Removing music</string>
+    <string name="dbg_title">MusicOff %1$s · debug</string>
+    <string name="dbg_hears">Hears: %1$s</string>
+    <string name="dbg_level">Level: %1$d dB</string>
+    <string name="dbg_by_effect">mutes with a sound effect</string>
+    <string name="dbg_by_volume">mutes with the volume (backup)</string>
+    <string name="dbg_by_cut">removes the music</string>
+    <string name="dbg_times">Check: %1$d ms  ·  switch: %2$d ms</string>
+    <string name="dbg_fast">Fast voice: %1$s</string>
+    <string name="dbg_fast_load">on, load %1$d%%</string>
+    <string name="dbg_fast_slow">off, this TV is too slow</string>
+    <string name="denied">Without permission to record audio the app cannot hear music</string>
+    <string name="denied_settings">Allow “Microphone” in the app settings: music cannot be recognized without it</string>
+    <string name="note_visualizer">Cannot listen to the TV sound: %1$s</string>
+    <string name="note_no_signal">The TV is playing sound, but the app cannot hear it. It is probably sent to a receiver as Dolby or DTS: choose PCM or Stereo in the TV sound settings.</string>
+    <string name="note_cut_old">Removing music needs Android 10 or later. For now music is muted.</string>
+    <string name="note_cut_dump">To remove music, run this once on a computer:\nadb shell pm grant tv.nomusic android.permission.DUMP\nFor now music is muted.</string>
+    <string name="note_cut_consent">No consent to capture sound. For now music is muted.</string>
     <string-array name="sensitivity">
-        <item>Низкая: только явная музыка</item>
-        <item>Средняя</item>
-        <item>Высокая: даже тихая музыка</item>
+        <item>Low: only obvious music</item>
+        <item>Medium</item>
+        <item>High: even quiet music</item>
     </string-array>
-    <string name="mixed">Если под музыку говорят</string>
     <string-array name="mixed">
-        <item>Не трогать звук</item>
-        <item>Оставить полосу голоса, убрать бас и тарелки</item>
-        <item>Заглушать вместе с речью</item>
+        <item>Leave the sound alone</item>
+        <item>Keep the voice band, cut bass and cymbals</item>
+        <item>Mute together with the speech</item>
     </string-array>
-    <string name="apps">Приложения</string>
-    <string name="apps_all">Слежу за всеми</string>
-    <string name="apps_excluded">Не трогаю: %1$d</string>
-    <string name="apps_hint">Нажмите ОК, чтобы включить или отключить слежение за приложением.</string>
-    <string name="apps_hint_access">Чтобы исключения работали, дайте «Доступ к статистике использования» на главном экране.</string>
-    <string name="app_watch">Убирать музыку</string>
-    <string name="app_skip">Не трогать звук</string>
-    <string name="app_media">"  ·  мультимедиа"</string>
-    <string name="badge">Подпись на экране, когда музыка убрана</string>
-    <string name="autostart">Запускать при включении ТВ</string>
-    <string name="autostart_blocked">Нужен доступ «Поверх других приложений»</string>
-    <string name="access_overlay">Доступ: поверх других приложений</string>
-    <string name="access_overlay_why">Нужен для подписи на экране и автозапуска</string>
-    <string name="access_usage">Доступ: статистика использования</string>
-    <string name="access_usage_why">Нужен, чтобы не трогать выбранные приложения</string>
-
-    <string name="overlay_muted">Музыка заглушена</string>
-    <string name="overlay_filtered">Музыка приглушена</string>
-    <string name="overlay_cutting">Музыка вырезается</string>
-
-    <string name="denied">Без разрешения на запись звука приложение не услышит музыку</string>
-    <string name="denied_settings">Разрешите «Микрофон» в настройках приложения: без этого музыку не распознать</string>
-    <string name="note_visualizer">Не удаётся послушать звук ТВ: %1$s</string>
-    <string name="note_no_signal">ТВ играет звук, но приложение его не слышит. Вероятно, он уходит на ресивер в Dolby или DTS: выберите в настройках звука ТВ формат PCM или «Стерео».</string>
-    <string name="note_cut_old">Вырезание работает с Android 10. Пока музыка заглушается.</string>
-    <string name="note_cut_dump">Для вырезания один раз выполните на компьютере:\nadb shell pm grant tv.nomusic android.permission.DUMP\nПока музыка заглушается.</string>
-    <string name="note_cut_consent">Нет согласия на захват звука. Пока музыка заглушается.</string>
 </resources>
