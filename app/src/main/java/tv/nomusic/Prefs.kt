@@ -42,6 +42,11 @@ class Prefs(context: Context) {
         get() = p.getStringSet("excluded", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("excluded", v).apply()
 
+    /** Номер последнего включения ТВ, о котором приложение узнало; -1, если ещё не запускалось. */
+    var bootSeen: Int
+        get() = p.getInt("bootSeen", -1)
+        set(v) = p.edit().putInt("bootSeen", v).apply()
+
     var savedVolume: Int
         get() = p.getInt("savedVolume", -1)
         set(v) = p.edit().putInt("savedVolume", v).commit().let { }

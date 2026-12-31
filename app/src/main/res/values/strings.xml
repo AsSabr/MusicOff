@@ -42,6 +42,7 @@
     <string name="debug">Debug window over other apps</string>
     <string name="autostart">Start when the TV turns on</string>
     <string name="autostart_blocked">Needs “Display over other apps” access</string>
+    <string name="autostart_forbidden">On, but the TV did not let the app start. On TCL allow it in Safety Guard, or run on a computer: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">Access: display over other apps</string>
     <string name="access_overlay_why">Needed for the icon, messages and autostart</string>
     <string name="access_usage">Access: usage statistics</string>
@@ -60,6 +61,7 @@
     <string name="dbg_fast">Fast voice: %1$s</string>
     <string name="dbg_fast_load">on, load %1$d%%</string>
     <string name="dbg_fast_slow">off, this TV is too slow</string>
+    <string name="dbg_lag">Sound is heard %1$s ms late (TV path: %2$s ms)</string>
     <string name="denied">Without permission to record audio the app cannot hear music</string>
     <string name="denied_settings">Allow “Microphone” in the app settings: music cannot be recognized without it</string>
     <string name="note_visualizer">Cannot listen to the TV sound: %1$s</string>

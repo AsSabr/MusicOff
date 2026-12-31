@@ -3,5 +3,7 @@
     <application>
         <!-- Только в отладочной сборке: прогоняет файл через модели и пишет оценки. -->
         <activity android:name=".BenchActivity" android:exported="true" />
+        <!-- Подделывает задержку звукового тракта. -->
+        <activity android:name=".LagActivity" android:exported="true" />
     </application>
 </manifest>

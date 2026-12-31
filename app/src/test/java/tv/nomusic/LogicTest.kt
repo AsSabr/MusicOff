@@ -19,7 +19,7 @@ class LogicTest {
         assertEquals(Verdict.MUSIC, d.update(0.7f, 0.2f, 0f, false, 600)) // хвост прежней речи в окне
         assertEquals(Verdict.MIXED, d.update(0.7f, 0.2f, 0f, false, 1400)) // заговорили под музыку
         assertEquals(Verdict.MIXED, d.update(0.7f, 0.0f, 0f, false, 1800)) // пауза между фразами
-        assertEquals(Verdict.MUSIC, d.update(0.7f, 0.0f, 0f, false, 2350))
+        assertEquals(Verdict.MUSIC, d.update(0.7f, 0.0f, 0f, false, 2250))
         assertEquals(Verdict.MUSIC, d.update(0.3f, 0.0f, 0f, false, 2500)) // гистерезис
         assertEquals(Verdict.MUSIC, d.update(0.0f, 0.0f, 0f, false, 2800))
         assertEquals(Verdict.CLEAN, d.update(0.0f, 0.0f, 0f, false, 3000))
@@ -55,49 +55,82 @@ class LogicTest {
         assertEquals(Verdict.CLEAN, d.update(0f, 0f, 0f, true, 2100))
     }
 
+    /** Музыка: раз в 200 мс полная проверка, между ними раз в 50 мс проверка звука без музыки. */
+    private class Film(val d: Decider = Decider(0.4f)) {
+        var t = 0L
+        fun play(ms: Int, voice: Float = 0f, singing: Float = 0f): Verdict {
+            repeat(ms / 50) { t += 50; if (t % 200 == 0L) d.update(0.9f, 0f, 0f, false, t) else d.updateVoice(voice, singing, t) }
+            return d.verdict
+        }
+    }
+
+    @Test fun `речь за громкой музыкой видна по очищенному звуку`() {
+        val f = Film()
+        assertEquals(Verdict.CLEAN, f.d.updateVoice(0.9f, 0f, 0)) // музыки нет: решать нечего
+        assertEquals(Verdict.MUSIC, f.play(2000, voice = 0.04f)) // столько бывает и в чистой музыке
+        assertEquals(Verdict.MIXED, f.play(50, voice = 0.6f))
+        assertEquals(Verdict.MIXED, f.play(3000, voice = 0.6f))
+        assertEquals(Verdict.MIXED, f.play(700)) // пауза между словами
+        assertEquals(Verdict.MUSIC, f.play(250))
+    }
+
     @Test fun `быстрый голос возвращает звук сразу, модель его подтверждает`() {
-        val d = Decider(0.4f)
-        assertEquals(Verdict.CLEAN, d.voice(0)) // музыки нет: нечего возвращать
-        assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 100))
-        assertEquals(Verdict.MIXED, d.voice(2000))
-        assertEquals(Verdict.MIXED, d.updateShort(0.07f, 0f, 2200))
-        assertEquals(Verdict.MIXED, d.update(0.9f, 0f, 0f, false, 3000)) // пауза между словами
-        assertEquals(Verdict.MIXED, d.voice(3000)) // голос ещё слышен
-        assertEquals(Verdict.MIXED, d.update(0.9f, 0f, 0f, false, 3800))
-        assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 4000))
+        val f = Film()
+        assertEquals(Verdict.CLEAN, f.d.voice(0)) // музыки нет: нечего возвращать
+        f.play(2000)
+        assertEquals(Verdict.MIXED, f.d.voice(f.t))
+        f.play(100)
+        assertEquals(Verdict.MIXED, f.play(50, voice = 0.08f)) // на испытании хватает и слабого подтверждения
+        assertEquals(Verdict.MIXED, f.play(700))
     }
 
     @Test fun `неподтверждённый быстрый голос отменяется и ждёт всё дольше`() {
-        val d = Decider(0.4f)
-        var t = 0L
-        fun music(ms: Int): Verdict { var v = d.verdict; repeat(ms / 200) { t += 200; v = d.update(0.9f, 0f, 0f, false, t) }; return v }
-        music(2000)
-        assertEquals(Verdict.MIXED, d.voice(t))
-        assertEquals(Verdict.MUSIC, music(1000))
-        assertEquals(Verdict.MUSIC, d.voice(t)) // первую секунду больше не верим
-        music(2000)
-        assertEquals(Verdict.MIXED, d.voice(t))
-        music(2000)
-        assertEquals(Verdict.MUSIC, d.voice(t)) // теперь ждём 2 с
-        music(2000)
-        assertEquals(Verdict.MIXED, d.voice(t))
+        for ((strong, first) in listOf(true to 1000, false to 2000)) {
+            val f = Film()
+            f.play(2000)
+            assertEquals(Verdict.MIXED, f.d.voice(f.t, strong))
+            assertEquals(Verdict.MIXED, f.play(200))
+            assertEquals(Verdict.MUSIC, f.play(150)) // прорыв музыки не длиннее трети секунды
+            val failed = f.t
+            f.play((failed + first - f.t).toInt() + 100)
+            assertEquals(Verdict.MIXED, f.d.voice(f.t, strong))
+            f.play(400)
+            f.play(first)
+            assertEquals(Verdict.MUSIC, f.d.verdict)
+            assertEquals(Verdict.MUSIC, f.d.voice(f.t, strong)) // вторая пауза вдвое длиннее
+        }
     }
 
-    @Test fun `слышный всё время голос получает отсрочку, но не бесконечную`() {
-        fun muteAt(speech: Float, every: Int): Long {
-            val d = Decider(0.4f)
-            d.update(0.9f, 0f, 0f, false, 0)
-            for (k in 125..1000) { // кадры по 16 мс, каждые 192 мс проверка моделью
-                val t = k * 16L
-                if (k % every == 0) d.voice(t)
-                if (k % 12 == 0 && d.update(0.9f, speech, 0f, false, t) == Verdict.MUSIC && k > 130) return t - 2000
-            }
-            return -1
-        }
-        assertTrue(muteAt(0.03f, 1) in 2700..3500) // две отсрочки
-        assertTrue(muteAt(0f, 1) in 900..1200) // модель речи совсем не слышит
-        assertTrue(muteAt(0.03f, 5) in 900..1200) // голос лишь мелькает
-        assertTrue(muteAt(0f, 125) in 400..600) // мелькнул один раз и пропал
+    @Test fun `ошибка слабого признака не мешает сильному`() {
+        val f = Film()
+        f.play(2000)
+        f.d.voice(f.t, strong = false)
+        assertEquals(Verdict.MUSIC, f.play(400))
+        assertEquals(Verdict.MUSIC, f.d.voice(f.t, strong = false))
+        assertEquals("⏸", f.d.doubts(f.t))
+        assertEquals(Verdict.MIXED, f.d.voice(f.t, strong = true))
+    }
+
+    @Test fun `ошибка сильного признака закрывает и слабый`() {
+        val f = Film()
+        f.play(2000)
+        f.d.voice(f.t, strong = true)
+        assertEquals(Verdict.MUSIC, f.play(400))
+        assertEquals(Verdict.MUSIC, f.d.voice(f.t, strong = true)) // чужой паузой не пользуется
+        f.play(1200)
+        assertEquals(Verdict.MUSIC, f.d.voice(f.t, strong = false))
+        assertEquals(Verdict.MIXED, f.d.voice(f.t, strong = true))
+    }
+
+    @Test fun `на медленном телевизоре испытание ждёт проверок, но не вечно`() {
+        val d = Decider(0.4f)
+        d.update(0.9f, 0f, 0f, false, 0)
+        d.voice(2000)
+        assertEquals(Verdict.MIXED, d.updateVoice(0f, 0f, 2300)) // одной проверки мало
+        assertEquals(Verdict.MUSIC, d.updateVoice(0f, 0f, 2600))
+        d.voice(5000)
+        assertEquals(Verdict.MIXED, d.update(0.9f, 0f, 0f, false, 5800))
+        assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 6000))
     }
 
     @Test fun `начало речи видно по короткому окну, но хвост речи до музыки не в счёт`() {
@@ -110,6 +143,35 @@ class LogicTest {
         assertEquals(Verdict.MIXED, d.updateShort(0.3f, 0f, 2200))
         assertEquals(Verdict.MIXED, d.updateShort(0f, 0f, 2300))
         assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 3200))
+    }
+
+    @Test fun `опоздание звука растёт, только если есть пропуски`() {
+        val lag = Lag()
+        assertEquals(40, lag.ms)
+        assertTrue(!lag.update(5, -1)) // перемотка
+        assertTrue(!lag.update(10, -1))
+        assertTrue(lag.update(60, -1))
+        assertEquals(70, lag.ms)
+        var gaps = 60
+        repeat(10) { gaps += 100; lag.update(gaps, -1) }
+        assertEquals(Lag.STEPS.last(), lag.ms)
+    }
+
+    @Test fun `опоздание звука не больше задержки тракта и возвращается, когда ТВ освободился`() {
+        val lag = Lag()
+        var gaps = 0
+        repeat(10) { gaps += 100; lag.update(gaps, 91) }
+        assertEquals(91, lag.ms)
+        repeat(20) { lag.update(gaps, 91) }
+        assertEquals(40, lag.ms)
+        // Если от малого опоздания снова пропуски, следующая попытка будет вдвое позже.
+        gaps += 100
+        assertTrue(lag.update(gaps, 91))
+        repeat(Lag.CALM_CHECKS * 2 - 1) { assertTrue(!lag.update(gaps, 91)) }
+        assertTrue(lag.update(gaps, 91))
+        assertEquals(40, lag.ms)
+        repeat(10) { gaps += 100; lag.update(gaps, 25) } // тракт короче нашего наименьшего
+        assertEquals(40, lag.ms)
     }
 
     @Test fun `выделение голоса совпадает с исходной моделью`() {
@@ -138,28 +200,41 @@ class LogicTest {
         for (v in listOf(-9f, -2f, -0.3f, 0f, 0.01f, 1f, 5f)) assertEquals(kotlin.math.tanh(v), Gtcrn.tanh(v), 2e-6f)
     }
 
-    @Test fun `под пение быстрый голос не срабатывает`() {
+    @Test fun `под пение верим только отчётливой речи`() {
         val d = Decider(0.4f)
         d.update(0.9f, 0.01f, 0.05f, false, 0)
         assertEquals(Verdict.MUSIC, d.voice(3900))
         assertEquals("♪", d.doubts(3900))
-        assertEquals(Verdict.MIXED, d.voice(4100))
-        assertEquals("", d.doubts(4100))
+        assertEquals(Verdict.MUSIC, d.updateVoice(0.3f, 0.02f, 3900))
+        assertEquals(Verdict.MIXED, d.updateVoice(0.6f, 0.02f, 3950))
         val e = Decider(0.4f)
-        e.update(0.9f, 0.3f, 0.05f, false, 0) // стык речи и музыки, а не пение
-        assertEquals(Verdict.MIXED, e.voice(500))
+        e.update(0.9f, 0.01f, 0.05f, false, 0)
+        assertEquals(Verdict.MIXED, e.voice(4100))
+        assertEquals("", e.doubts(4100))
+        val g = Decider(0.4f)
+        g.update(0.9f, 0.3f, 0.05f, false, 0) // стык речи и музыки, а не пение
+        assertEquals(Verdict.MIXED, g.voice(500))
     }
 
     @Test fun `доля голоса считается по последним 128 мс`() {
         val g = VoiceGate()
         repeat(20) { assertTrue(!g.push(0.01, 0.0005)) } // музыка: модель её убирает
         val n = (1..20).first { g.push(0.02, 0.018) }
-        assertTrue("сработал через $n кадров", n in 1..4)
+        assertTrue("сработал через $n кадров", n in 1..5 && g.strong)
         g.reset()
         repeat(20) { assertTrue(!g.push(1e-9, 1e-9)) } // почти тишина
         g.reset()
         repeat(20) { assertTrue(!g.push(0.1, 0.001, quiet = true)) } // убавленная нами музыка
         assertTrue((1..20).any { g.push(0.1, 0.012, quiet = true) })
+    }
+
+    @Test fun `тихий голос за музыкой заметен по скачку`() {
+        fun gate(music: Double) = VoiceGate().also { g -> repeat(200) { assertTrue(!g.push(0.01, 0.01 * music, music = true)) } }
+        val film = gate(0.0005) // -33 дБ: как в сериале на телевизоре
+        val n = (1..20).first { film.push(0.011, 0.001, music = true) } // голос на 10 дБ тише музыки
+        assertTrue("сработал через $n кадров", n in 1..5 && film.jump && !film.strong)
+        val flute = gate(0.03) // -15 дБ: мелодия сама похожа на голос
+        assertTrue((1..20).none { flute.push(0.011, 0.001, music = true) })
     }
 
     @Test fun `кольцевой буфер отдаёт отсчёты по номеру`() {

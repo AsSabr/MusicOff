@@ -41,6 +41,7 @@
     <string name="debug">Окно отладки поверх приложений</string>
     <string name="autostart">Запускать при включении ТВ</string>
     <string name="autostart_blocked">Нужен доступ «Поверх других приложений»</string>
+    <string name="autostart_forbidden">Включено, но ТВ не дал приложению запуститься. На TCL разрешите автозапуск в программе Safety Guard или выполните на компьютере: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">Доступ: поверх других приложений</string>
     <string name="access_overlay_why">Нужен для значка, подписи и автозапуска</string>
     <string name="access_usage">Доступ: статистика использования</string>
@@ -59,6 +60,7 @@
     <string name="dbg_fast">Быстрый голос: %1$s</string>
     <string name="dbg_fast_load">включён, нагрузка %1$d%%</string>
     <string name="dbg_fast_slow">отключён, ТВ не успевает</string>
+    <string name="dbg_lag">Опоздание звука: %1$s мс (тракт ТВ: %2$s мс)</string>
     <string name="denied">Без разрешения на запись звука приложение не услышит музыку</string>
     <string name="denied_settings">Разрешите «Микрофон» в настройках приложения: без этого музыку не распознать</string>
     <string name="note_visualizer">Не удаётся послушать звук ТВ: %1$s</string>

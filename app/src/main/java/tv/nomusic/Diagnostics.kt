@@ -15,6 +15,9 @@ class Diagnostics(private val version: String) {
         val method: Int,
         val switchMs: Int,
         val fast: String,
+        /** Задержка звукового тракта ТВ и с каким опозданием звук слышим мы, мс; -1: неизвестно. */
+        val outputMs: Int,
+        val lagMs: Int,
     )
 
     private val events = ArrayDeque<String>()
@@ -37,11 +40,13 @@ class Diagnostics(private val version: String) {
         add(ui.getString(R.string.dbg_level, f.levelDb.toInt()) + "  ·  " + ui.getString(f.method))
         add(ui.getString(R.string.dbg_times, f.state.inferMs, f.switchMs))
         add(ui.getString(R.string.dbg_fast, f.fast))
+        add(ui.getString(R.string.dbg_lag, known(f.lagMs), known(f.outputMs)))
         f.state.note?.let { add("⚠ $it") }
         if (events.isNotEmpty()) add("")
         addAll(events)
     }.joinToString("\n")
 
+    private fun known(ms: Int) = if (ms < 0) "?" else ms.toString()
     private fun bar(v: Float): String { val n = (v * 10 + 0.5f).toInt().coerceIn(0, 10); return "■".repeat(n) + "□".repeat(10 - n) }
     private fun percent(v: Float) = "${(v * 100).toInt()}%"
 

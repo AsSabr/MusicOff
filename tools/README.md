@@ -8,13 +8,13 @@
 powershell -ExecutionPolicy Bypass -File tools/speech.ps1   # один раз: записи речи
 node tools/mk.js                                            # один раз: тестовая дорожка
 . /n/android-tools/env.sh; gradle.bat :app:assembleDebug :testplayer:assembleDebug
-bash tools/scn.sh mute                                      # или cut, volume, volume-mid, voice, voice-loud, voice-band
+bash tools/scn.sh mute                                      # или cut, volume, volume-mid, voice, voice-loud, voice-film, voice-band
 ```
 
 | Файл | Что делает |
 |---|---|
 | `scn.sh` | весь сценарий от запуска эмулятора до отчёта |
-| `voices.ps1`, `mktrans.js` | шесть голосов и дорожка, где они вступают поверх разной музыки (для voice, voice-loud и voice-band) |
+| `voices.ps1`, `mktrans.js` | шесть голосов и дорожка, где они вступают поверх разной музыки (для сценариев voice…) |
 | `onset.js` | за сколько возвращается звук после первого слова и когда музыка снова заглушена |
 | `analyze.js` | сравнивает звук по участкам и сводит решения распознавания (0 дБ: звук не изменился) |
 | `sep.js` | насколько ослаблены голос и музыка, когда они звучат вместе |
@@ -23,7 +23,11 @@ bash tools/scn.sh mute                                      # или cut, volume
 | `gtcrn.js` | готовит веса модели GTCRN для приложения |
 | `cut.xml`, `voice.xml` | настройки: режим вырезания; «Не трогать звук», когда под музыку говорят |
 
-`BenchActivity` (только в отладочной сборке) прогоняет запись через обе модели и сохраняет оценки в таблицу:
+На телевизоре анализатор слышит звук с опозданием на всю задержку звукового тракта, на эмуляторе она мала.
+`LAG=300 bash tools/scn.sh voice` подделывает долгий тракт; приложение должно само уменьшить опоздание.
+
+`BenchActivity` (только в отладочной сборке) прогоняет запись через модели и сохраняет оценки обычного (`x`) и
+очищенного от музыки (`v`) звука в таблицу:
 `am start -n tv.nomusic/.BenchActivity --es file ИМЯ.wav`.
 
 `audio/` и `out/` создаются скриптами и в репозиторий не попадают.

@@ -41,6 +41,7 @@
     <string name="debug">Uygulamaların üzerinde hata ayıklama penceresi</string>
     <string name="autostart">TV açıldığında başlat</string>
     <string name="autostart_blocked">“Diğer uygulamaların üzerinde göster” izni gerekli</string>
+    <string name="autostart_forbidden">Açık, ama TV uygulamanın başlamasına izin vermedi. TCL’de Safety Guard içinden izin verin ya da bilgisayarda çalıştırın: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">Erişim: diğer uygulamaların üzerinde göster</string>
     <string name="access_overlay_why">Simge, bildirim ve otomatik başlatma için gerekli</string>
     <string name="access_usage">Erişim: kullanım istatistikleri</string>
@@ -59,6 +60,7 @@
     <string name="dbg_fast">Hızlı ses: %1$s</string>
     <string name="dbg_fast_load">açık, yük %%%1$d</string>
     <string name="dbg_fast_slow">kapalı, TV yetişemiyor</string>
+    <string name="dbg_lag">Ses %1$s ms gecikmeyle duyuluyor (TV yolu: %2$s ms)</string>
     <string name="denied">Ses kaydı izni olmadan uygulama müziği duyamaz</string>
     <string name="denied_settings">Uygulama ayarlarından “Mikrofon” iznini verin: bu izin olmadan müzik tanınamaz</string>
     <string name="note_visualizer">TV sesi dinlenemiyor: %1$s</string>

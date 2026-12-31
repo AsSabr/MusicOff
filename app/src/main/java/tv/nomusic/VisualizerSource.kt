@@ -36,10 +36,56 @@ class AutoScale {
 }
 
 /**
+ * Подбирает опоздание [VisualizerLag]: чем оно меньше, тем раньше слышим речь, но если телевизор отдаёт звук
+ * крупными кусками, то при слишком малом появляются пропуски.
+ */
+class Lag {
+    var ms = STEPS[0]
+        private set
+    private var step = 0
+    private var seen = 0
+    private var calm = 0
+    private var patience = CALM_CHECKS
+    private var lowered = false
+
+    /**
+     * [gaps]: сколько всего было пропусков; [outputMs]: задержка звукового тракта, больше неё опоздание не нужно
+     * (0 или меньше, если неизвестна). Возвращает true, если опоздание изменилось.
+     */
+    fun update(gaps: Int, outputMs: Int): Boolean {
+        val fresh = gaps - seen
+        seen = gaps
+        val limit = if (outputMs > 0) maxOf(outputMs, STEPS[0]) else STEPS.last()
+        if (fresh > ALLOWED) {
+            calm = 0
+            if (lowered) { patience = minOf(patience * 2, MAX_CALM_CHECKS); lowered = false } // поспешили
+            if (step < STEPS.lastIndex && STEPS[step] < limit) step++
+        } else if (step > 0 && ++calm >= patience) {
+            // Телевизор мог быть занят недолго, например сразу после включения: пробуем вернуться.
+            calm = 0
+            step--
+            lowered = true
+        }
+        val was = ms
+        ms = minOf(STEPS[step], limit)
+        return ms != was
+    }
+
+    companion object {
+        val STEPS = intArrayOf(40, 70, 110, 160, 220)
+        /** Единичные пропуски бывают при перемотке и смене источника. */
+        const val ALLOWED = 8
+        /** Сколько проверок подряд (раз в 5 с) должно быть спокойно, чтобы снова уменьшить опоздание. */
+        const val CALM_CHECKS = 4
+        const val MAX_CALM_CHECKS = 120
+    }
+}
+
+/**
  * Слушает общий звук устройства через Visualizer на сессии 0. В цепочке эффектов Visualizer стоит
  * раньше DynamicsProcessing, поэтому слышит исходный звук, даже когда мы его заглушили.
  */
-class VisualizerSource(private val ring: FloatRing) {
+class VisualizerSource(private val ring: FloatRing, private val outputMs: () -> Int) {
     @Volatile private var running = false
     private var thread: Thread? = null
 
@@ -51,6 +97,9 @@ class VisualizerSource(private val ring: FloatRing) {
     @Volatile var error: String? = null
         private set
     @Volatile var gaps = 0
+        private set
+    /** Опоздание, с которым получаем звук, мс; -1, если система не дала его уменьшить. */
+    @Volatile var lagMs = -1
         private set
 
     fun start() {
@@ -106,6 +155,8 @@ class VisualizerSource(private val ring: FloatRing) {
         val recent = FloatArray(10) { SILENCE_DB }
         var recentPos = 0
         val scale = AutoScale()
+        val lag = Lag()
+        var lagAt = 0L
         Log.i(TAG, "capture=$size rate=$rate")
 
         var next = System.nanoTime()
@@ -114,6 +165,16 @@ class VisualizerSource(private val ring: FloatRing) {
             if (scale.update(quiet, t / 1_000_000)) {
                 vis.scalingMode = if (scale.normalized) Visualizer.SCALING_MODE_NORMALIZED
                 else Visualizer.SCALING_MODE_AS_PLAYED
+            }
+            if (t >= lagAt) {
+                // Система возвращает своё опоздание при каждой смене звукового выхода, поэтому повторяем.
+                lagAt = t + LAG_CHECK_NS
+                val was = gaps
+                if (lag.update(gaps, outputMs())) {
+                    prevT = 0L
+                    Log.i(TAG, "visualizer lag ${lag.ms} ms, gaps $was")
+                }
+                lagMs = if (VisualizerLag.set(lag.ms)) lag.ms else -1
             }
             val status = vis.getWaveForm(cur)
             check(status == Visualizer.SUCCESS) { "getWaveForm: $status" }
@@ -146,5 +207,6 @@ class VisualizerSource(private val ring: FloatRing) {
     companion object {
         private const val TAG = "NoMusic"
         const val SILENCE_DB = -96f
+        private const val LAG_CHECK_NS = 5_000_000_000L
     }
 }

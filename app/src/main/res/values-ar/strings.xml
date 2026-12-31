@@ -41,6 +41,7 @@
     <string name="debug">نافذة التشخيص فوق التطبيقات</string>
     <string name="autostart">التشغيل عند تشغيل التلفاز</string>
     <string name="autostart_blocked">يتطلب إذن «الظهور فوق التطبيقات الأخرى»</string>
+    <string name="autostart_forbidden">مفعّل، لكن التلفاز لم يسمح للتطبيق بالبدء. في أجهزة TCL اسمح بذلك من Safety Guard، أو نفّذ على الكمبيوتر: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">إذن: الظهور فوق التطبيقات الأخرى</string>
     <string name="access_overlay_why">مطلوب للأيقونة والرسائل والتشغيل التلقائي</string>
     <string name="access_usage">إذن: إحصاءات الاستخدام</string>
@@ -59,6 +60,7 @@
     <string name="dbg_fast">الصوت السريع: %1$s</string>
     <string name="dbg_fast_load">مفعّل، الحمل %1$d%%</string>
     <string name="dbg_fast_slow">متوقف، التلفاز بطيء</string>
+    <string name="dbg_lag">تأخر الصوت: %1$s مللي ثانية (مسار التلفاز: %2$s)</string>
     <string name="denied">من دون إذن تسجيل الصوت لا يستطيع التطبيق سماع الموسيقى</string>
     <string name="denied_settings">اسمح بـ«الميكروفون» في إعدادات التطبيق: لا يمكن التعرف على الموسيقى من دونه</string>
     <string name="note_visualizer">تعذّر الاستماع إلى صوت التلفاز: %1$s</string>

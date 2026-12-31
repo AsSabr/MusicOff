@@ -41,10 +41,12 @@ class MainActivity : GuardActivity() {
     private lateinit var overlayAccess: Row
     private lateinit var usageAccess: Row
     private val observer: (GuardState.Snapshot) -> Unit = { render(it) }
+    private var opened = false
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         prefs = Prefs(this)
+        opened = state != null
         val wide = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val pad = Ui.dp(this, if (wide) 40 else 20)
         val root = LinearLayout(this).apply {
@@ -132,7 +134,11 @@ class MainActivity : GuardActivity() {
         icon.value = onScreen(prefs.icon)
         badge.value = onScreen(prefs.overlay)
         debug.value = onScreen(prefs.debug)
-        autostart.value = if (prefs.autoStart && !Autostart.allowed(this)) getString(R.string.autostart_blocked) else onOff(prefs.autoStart)
+        autostart.value = when {
+            prefs.autoStart && !Autostart.allowed(this) -> getString(R.string.autostart_blocked)
+            prefs.autoStart && Autostart.blocked(this) -> getString(R.string.autostart_forbidden)
+            else -> onOff(prefs.autoStart)
+        }
         overlayAccess.value = access(Settings.canDrawOverlays(this), R.string.access_overlay_why)
         usageAccess.value = access(Apps.hasUsageAccess(this), R.string.access_usage_why)
     }
@@ -162,7 +168,13 @@ class MainActivity : GuardActivity() {
         Toast.makeText(this, "adb shell appops set $packageName $op allow", Toast.LENGTH_LONG).show()
     }
 
-    override fun onResume() { super.onResume(); refresh(); GuardState.observe(observer) }
+    override fun onResume() {
+        super.onResume()
+        refresh()
+        GuardState.observe(observer)
+        // Телевизор мог не дать нам запуститься самим: тогда хватит открыть приложение.
+        if (!opened) { opened = true; if (Autostart.needed(this, prefs)) startGuard() }
+    }
     override fun onPause() { GuardState.remove(observer); super.onPause() }
 
     override fun onGuardDenied() = Toast.makeText(

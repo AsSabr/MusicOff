@@ -25,13 +25,14 @@ class Classifier(context: Context) : AutoCloseable {
         interpreter = Interpreter(model, Interpreter.Options().setNumThreads(2))
     }
 
+    /** Отрезок короче окна повторяется, пока не заполнит его. */
     fun classify(window: FloatArray): Scores {
         // Приводим громкость к одному уровню: оценка не должна зависеть от громкости ТВ.
         var peak = 0f
         for (v in window) peak = maxOf(peak, abs(v))
         val gain = if (peak > 0f) (0.5f / peak).coerceAtMost(40f) else 1f
         input.rewind()
-        for (v in window) input.putFloat(v * gain)
+        for (i in 0 until WINDOW) input.putFloat(window[i % window.size] * gain)
         input.rewind()
         interpreter.run(input, output)
         val s = output[0]

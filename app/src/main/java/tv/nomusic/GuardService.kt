@@ -34,13 +34,14 @@ class GuardService : Service() {
     private var projection: MediaProjection? = null
     private var cut: CutEngine? = null
     private var worker: HandlerThread? = null
-    private var spotter: VoiceSpotter? = null
+    @Volatile private var spotter: VoiceSpotter? = null
     private lateinit var diagnostics: Diagnostics
     /** Контекст на выбранном языке: из него берём все надписи. */
     @Volatile private lateinit var ui: Context
     private var lang = ""
     @Volatile private var verdict = Verdict.CLEAN
     @Volatile private var scores: Scores? = null
+    @Volatile private var voiceScore = 0f
     @Volatile private var inferMs = 0
     @Volatile private var silent = true
     @Volatile private var shown = Phase.OFF
@@ -48,6 +49,8 @@ class GuardService : Service() {
     @Volatile private var excluded = emptySet<String>()
     @Volatile private var cutNote: String? = null
     private var lastHeardMs = 0L
+    /** Задержка звукового тракта ТВ, для окна отладки. */
+    @Volatile private var outputMs = -1
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -66,7 +69,7 @@ class GuardService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_STOP -> { prefs.enabled = false; stopSelf(); return START_NOT_STICKY }
+            ACTION_STOP -> { prefs.enabled = false; Autostart.watch(this, false); stopSelf(); return START_NOT_STICKY }
             ACTION_RELOAD -> { if (detector == null) stopSelf() else applyPrefs(); return START_STICKY }
         }
         val consent = intent?.projectionData()
@@ -90,10 +93,10 @@ class GuardService : Service() {
         lastHeardMs = SystemClock.elapsedRealtime()
         muter = openMuter()
         overlay.greet()
-        val src = VisualizerSource(visRing).also { it.start(); source = it }
+        val src = VisualizerSource(visRing) { outputMs }.also { it.start(); source = it }
         val cls = Classifier(this).also { classifier = it }
-        detector = Detector(cls, decider, Detector.Input(visRing) { src.levelDb }, ::onResult).also { it.start() }
-        spotter = VoiceSpotter(this, { detector?.input }, ::voiceUseful, { voiceUseful() && verdict != Verdict.CLEAN }, { src.quiet }, ::onVoice).also { it.start() }
+        detector = Detector(cls, decider, Detector.Input(visRing) { src.levelDb }, { spotter }, ::onResult).also { it.start() }
+        spotter = VoiceSpotter(this, { detector?.input }, ::voiceUseful, { decider.verdict }, { src.quiet }, ::onVoice).also { it.start() }
         val t = HandlerThread("guard").also { it.start(); worker = it }
         val apps = ForegroundApp(this)
         val h = Handler(t.looper)
@@ -101,6 +104,7 @@ class GuardService : Service() {
             override fun run() {
                 foreground = runCatching { apps.poll() }.getOrNull()
                 watchSignal()
+                outputMs = VisualizerLag.ofOutput(this@GuardService)
                 h.postDelayed(this, 1500)
             }
         })
@@ -148,6 +152,7 @@ class GuardService : Service() {
     }
 
     private fun applyPrefs() {
+        Autostart.watch(this, prefs.autoStart)
         decider.onThreshold = prefs.threshold
         excluded = prefs.excluded
         if (prefs.mode != Mode.CUT && cut != null) closeCut()
@@ -169,14 +174,15 @@ class GuardService : Service() {
     private fun voiceUseful() = fastVoice && !isExcluded() &&
         (prefs.mixedAction != Action.MUTE || cut?.engaged == true)
 
-    private fun onVoice() {
-        if (decider.voice(SystemClock.elapsedRealtime()) != verdict) act(fast = true)
+    private fun onVoice(strong: Boolean) {
+        if (decider.voice(SystemClock.elapsedRealtime(), strong) != verdict) act(fast = true)
     }
 
     private fun isExcluded() = foreground?.let { it in excluded } ?: false
 
-    private fun onResult(scores: Scores, inferMs: Int, silent: Boolean) {
+    private fun onResult(scores: Scores, voice: Float, inferMs: Int, silent: Boolean) {
         this.scores = scores
+        voiceScore = voice
         this.inferMs = inferMs
         this.silent = silent
         act(fast = false)
@@ -211,17 +217,23 @@ class GuardService : Service() {
             Log.i("NoMusic", "phase=$phase music=${s?.music} speech=${s?.speech} fast=$fast${voiceFacts(v)} switch=${muter?.switchMs}")
             diagnostics.event(ui.getString(Diagnostics.phaseText(phase)) + (if (fast) " ⚡" else "") + voiceFacts(v))
         }
-        publish(phase, s?.music ?: 0f, s?.speech ?: 0f, inferMs)
+        publish(phase, s?.music ?: 0f, maxOf(s?.speech ?: 0f, voiceScore), inferMs)
     }
 
     /** Когда звук вернулся поверх музыки: насколько был слышен голос и что мешало ему поверить. */
     private fun voiceFacts(v: Verdict): String {
         val sp = spotter
         if (v != Verdict.MIXED || !fastVoice || sp == null || sp.tooSlow) return ""
-        return " ${sp.recentDb}${decider.doubts(SystemClock.elapsedRealtime())}"
+        return " ${sp.recentDb}/${(voiceScore * 100).toInt()}${decider.doubts(SystemClock.elapsedRealtime())}"
     }
 
+    @Volatile private var publishedMs = 0L
+
+    /** Решения бывают до 20 раз в секунду, экрану столько не нужно. */
     private fun publish(phase: Phase, music: Float, speech: Float, inferMs: Int) {
+        val now = SystemClock.elapsedRealtime()
+        if (phase == GuardState.current.phase && now - publishedMs < PUBLISH_MS) return
+        publishedMs = now
         val s = GuardState.Snapshot(phase, music, speech, foreground?.let { Apps.label(this, it) }, inferMs, signalNote ?: cutNote)
         GuardState.publish(s)
         overlay.show(phase, if (overlay.debug) diagnostics.text(ui, facts(s)) else null)
@@ -241,7 +253,8 @@ class GuardService : Service() {
                 !fastVoice || sp == null -> ui.getString(R.string.off)
                 sp.tooSlow -> ui.getString(R.string.dbg_fast_slow)
                 else -> ui.getString(R.string.dbg_fast_load, sp.load)
-            }
+            },
+            outputMs, source?.lagMs ?: -1
         )
     }
 
@@ -313,6 +326,7 @@ class GuardService : Service() {
 
     companion object {
         private const val CHANNEL = "guard"
+        private const val PUBLISH_MS = 100L
         private const val ACTION_STOP = "stop"
         private const val ACTION_RELOAD = "reload"
         private const val EXTRA_PROJECTION = "projection"

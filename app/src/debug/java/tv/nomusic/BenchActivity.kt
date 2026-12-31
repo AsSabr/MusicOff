@@ -11,7 +11,7 @@ import kotlin.concurrent.thread
 
 /**
  * am start -n tv.nomusic/.BenchActivity --es file trans.wav
- * Каждые 100 мс звука оценивает его целым окном и короткими хвостами; результат в files/<имя>.csv.
+ * Каждые 50 мс звука оценивает его целым окном и короткими хвостами; результат в files/<имя>.csv.
  */
 class BenchActivity : Activity() {
     override fun onCreate(state: Bundle?) {
@@ -21,12 +21,14 @@ class BenchActivity : Activity() {
             val started = System.nanoTime()
             val x = read16k(File(filesDir, name))
             val ends = (Classifier.WINDOW..x.size step STEP).toList()
-            val columns = arrayOfNulls<List<String>>(TAILS.size + 1)
-            val jobs = TAILS.mapIndexed { c, k -> thread { columns[c] = classify(x, ends, k) } } +
-                thread { columns[TAILS.size] = separate(x, ends) }
-            jobs.forEach { it.join() }
+            val voice = extract(x)
+            val some = FloatArray(x.size) { voice[it] + 0.2f * x[it] }
+            // Обычный звук, выделенный голос и выделенный голос с каплей исходного; целым окном и короткими хвостами.
+            val sets = listOf("x" to x, "v" to voice, "w" to some).flatMap { (n, y) -> TAILS.map { Triple("$n$it", y, it) } }
+            val columns = arrayOfNulls<List<String>>(sets.size)
+            sets.mapIndexed { c, (_, y, k) -> thread { columns[c] = classify(y, ends, k) } }.forEach { it.join() }
             File(filesDir, "$name.csv").printWriter().use { w ->
-                w.println("t" + TAILS.joinToString("") { ",m$it,s$it,g$it" } + ",in,voice")
+                w.println("t" + sets.joinToString("") { ",m${it.first},s${it.first},g${it.first}" })
                 for (i in ends.indices) w.println("%.2f".format(Locale.US, ends[i] / 16000f) + columns.joinToString("") { it!![i] })
             }
             File(filesDir, "$name.hops").printWriter().use { w -> hops.forEach { w.println("%.1f %.1f".format(Locale.US, it.first, it.second)) } }
@@ -46,29 +48,25 @@ class BenchActivity : Activity() {
         }
     }
 
-    private fun separate(x: FloatArray, ends: List<Int>) = Separator(this).let { sep ->
+    /** Голос, выделенный из всей записи; заодно мощности кадров до и после. */
+    private fun extract(x: FloatArray): FloatArray {
+        val sep = Separator(this)
         val src = FloatArray(Separator.HOP)
         val dst = FloatArray(Separator.HOP)
-        var fed = 0
-        ends.map { end ->
-            var eIn = 0.0
-            var eOut = 0.0
-            while (fed + Separator.HOP <= end) {
-                System.arraycopy(x, fed, src, 0, Separator.HOP)
-                sep.process(src, dst)
-                fed += Separator.HOP
-                val a = src.fold(0.0) { s, v -> s + v * v }
-                val b = dst.fold(0.0) { s, v -> s + v * v }
-                hops += db(sep.inPower * STEP) to db(sep.voicePower * STEP)
-                eIn += a
-                eOut += b
-            }
-            ",%.2f,%.2f".format(Locale.US, db(eIn), db(eOut))
+        val out = FloatArray(x.size)
+        var p = 0
+        while (p + Separator.HOP <= x.size) {
+            System.arraycopy(x, p, src, 0, Separator.HOP)
+            sep.process(src, dst)
+            System.arraycopy(dst, 0, out, p, Separator.HOP)
+            hops += db(sep.inPower) to db(sep.voicePower)
+            p += Separator.HOP
         }
+        return out
     }
 
     private val hops = ArrayList<Pair<Double, Double>>()
-    private fun db(e: Double) = 10 * Math.log10(e / STEP + 1e-10)
+    private fun db(e: Double) = 10 * Math.log10(e + 1e-10)
 
     private fun read16k(f: File): FloatArray {
         val size = ((f.length() - 44) / 4).toInt()
@@ -97,7 +95,7 @@ class BenchActivity : Activity() {
     }
 
     private companion object {
-        const val STEP = 1600
-        val TAILS = intArrayOf(1, 2, 3, 4)
+        const val STEP = 800
+        val TAILS = intArrayOf(1, 2, 3)
     }
 }
