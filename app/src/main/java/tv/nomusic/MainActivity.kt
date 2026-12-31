@@ -1,6 +1,7 @@
 package tv.nomusic
 
 import android.app.AlertDialog
+import android.app.AppOpsManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
@@ -42,6 +43,8 @@ class MainActivity : GuardActivity() {
     private lateinit var usageAccess: Row
     private val observer: (GuardState.Snapshot) -> Unit = { render(it) }
     private var opened = false
+    /** Доступ дали или отняли, пока экран открыт (настройки ТВ бывают панелью сбоку). */
+    private val accessWatch = AppOpsManager.OnOpChangedListener { _, _ -> runOnUiThread { refresh(); render(GuardState.current) } }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -101,13 +104,22 @@ class MainActivity : GuardActivity() {
         mixed = row(R.string.mixed) { prefs.mixedAction = Action.entries[(prefs.mixedAction.ordinal + 1) % 3]; changed() }
         fastVoice = row(R.string.fast_voice) { prefs.fastVoice = !prefs.fastVoice; changed() }
         apps = row(R.string.apps) { startActivity(Intent(context, AppsActivity::class.java)) }
-        icon = row(R.string.icon) { prefs.icon = !prefs.icon; changed() }
-        badge = row(R.string.badge) { prefs.overlay = !prefs.overlay; changed() }
-        debug = row(R.string.debug) { prefs.debug = !prefs.debug; changed() }
-        autostart = row(R.string.autostart) { prefs.autoStart = !prefs.autoStart; changed() }
-        overlayAccess = row(R.string.access_overlay) { openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "SYSTEM_ALERT_WINDOW") }
+        icon = row(R.string.icon) { onScreenRow(prefs.icon) { prefs.icon = it } }
+        badge = row(R.string.badge) { onScreenRow(prefs.overlay) { prefs.overlay = it } }
+        debug = row(R.string.debug) { onScreenRow(prefs.debug) { prefs.debug = it } }
+        autostart = row(R.string.autostart) { onScreenRow(prefs.autoStart) { prefs.autoStart = it } }
+        overlayAccess = row(R.string.access_overlay) { askOverlay() }
         usageAccess = row(R.string.access_usage) { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, "GET_USAGE_STATS") }
     }
+
+    /** Без доступа переключать нечего: строка включена, но не действует. Тогда сразу ведём туда, где дают доступ. */
+    private fun onScreenRow(on: Boolean, set: (Boolean) -> Unit) {
+        if (on && !Autostart.allowed(this)) return askOverlay()
+        set(!on)
+        changed()
+    }
+
+    private fun askOverlay() = openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "SYSTEM_ALERT_WINDOW")
 
     private fun chooseLanguage() {
         AlertDialog.Builder(this)
@@ -129,6 +141,7 @@ class MainActivity : GuardActivity() {
     }
 
     private fun refresh() {
+        BootInput.set(this, prefs.autoStart)
         mode.value = getString(if (prefs.mode == Mode.MUTE) R.string.mode_mute else R.string.mode_cut)
         sensitivity.value = resources.getStringArray(R.array.sensitivity)[prefs.sensitivity]
         mixed.value = resources.getStringArray(R.array.mixed)[prefs.mixedAction.ordinal]
@@ -148,7 +161,8 @@ class MainActivity : GuardActivity() {
         usageAccess.value = access(Apps.hasUsageAccess(this), R.string.access_usage_why)
     }
 
-    private fun onScreen(v: Boolean) = if (v && !Settings.canDrawOverlays(this)) getString(R.string.autostart_blocked) else onOff(v)
+    private fun onScreen(v: Boolean) = if (v && !Autostart.allowed(this)) getString(R.string.autostart_blocked) else onOff(v)
+    private fun needOverlay() = !Autostart.allowed(this) && (prefs.icon || prefs.overlay || prefs.debug || prefs.autoStart)
     private fun onOff(v: Boolean) = getString(if (v) R.string.on else R.string.off)
     private fun access(ok: Boolean, why: Int) = if (ok) getString(R.string.granted) else getString(why)
 
@@ -161,8 +175,9 @@ class MainActivity : GuardActivity() {
         ).joinToString("  ·  ")
         musicBar.progress = (s.music * 100).toInt()
         speechBar.progress = (s.speech * 100).toInt()
-        note.text = s.note ?: if (s.phase == Phase.OFF) getString(R.string.privacy) else ""
-        note.setTextColor(if (s.note != null) Ui.WARN else Ui.DIM)
+        val warning = s.note ?: if (needOverlay()) getString(R.string.note_no_overlay) else null
+        note.text = warning ?: if (s.phase == Phase.OFF) getString(R.string.privacy) else ""
+        note.setTextColor(if (warning != null) Ui.WARN else Ui.DIM)
     }
 
     private fun openSettings(action: String, op: String) {
@@ -171,6 +186,17 @@ class MainActivity : GuardActivity() {
             try { startActivity(i); return } catch (_: ActivityNotFoundException) { } catch (_: SecurityException) { }
         }
         Toast.makeText(this, "adb shell appops set $packageName $op allow", Toast.LENGTH_LONG).show()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val ops = getSystemService(AppOpsManager::class.java)
+        for (op in listOf(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, AppOpsManager.OPSTR_GET_USAGE_STATS)) ops.startWatchingMode(op, packageName, accessWatch)
+    }
+
+    override fun onStop() {
+        getSystemService(AppOpsManager::class.java).stopWatchingMode(accessWatch)
+        super.onStop()
     }
 
     override fun onResume() {

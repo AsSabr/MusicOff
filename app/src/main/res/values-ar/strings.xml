@@ -41,8 +41,8 @@
     <string name="badge">رسالة على الشاشة عند إزالة الموسيقى</string>
     <string name="debug">نافذة التشخيص فوق التطبيقات</string>
     <string name="autostart">التشغيل عند تشغيل الجهاز</string>
-    <string name="autostart_blocked">يتطلب «إذن: الظهور فوق التطبيقات الأخرى»</string>
-    <string name="autostart_forbidden">مفعّل، لكن الجهاز لم يسمح للتطبيق بالبدء. اسمح بالتشغيل التلقائي من إعدادات الجهاز (في أجهزة TCL من تطبيق Safety Guard) أو نفّذ على الكمبيوتر: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart_blocked">لا يوجد إذن. اختر لمنح «إذن: الظهور فوق التطبيقات الأخرى»</string>
+    <string name="autostart_forbidden">مفعّل، لكن الجهاز لم يسمح للتطبيق بالبدء. اسمح بالتشغيل التلقائي من إعدادات الجهاز (في أجهزة TCL من تطبيق Safety Guard) أو نفّذ على الكمبيوتر:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
     <string name="access_overlay">إذن: الظهور فوق التطبيقات الأخرى</string>
     <string name="access_overlay_why">مطلوب للأيقونة والرسائل والتشغيل التلقائي</string>
     <string name="access_usage">إذن: إحصاءات الاستخدام</string>
@@ -64,6 +64,7 @@
     <string name="dbg_lag">تأخر الصوت: %1$s مللي ثانية (مسار الصوت: %2$s)</string>
     <string name="denied">من دون إذن تسجيل الصوت لا يستطيع التطبيق سماع الموسيقى</string>
     <string name="denied_settings">اسمح بـ«الميكروفون» في إعدادات التطبيق: لا يمكن التعرف على الموسيقى من دونه</string>
+    <string name="note_no_overlay">لا يوجد إذن «الظهور فوق التطبيقات الأخرى»، لذلك لا تعمل الأيقونة والرسائل ونافذة التشخيص والتشغيل التلقائي. إذا كنت قد منحته من قبل فلم يحفظه الجهاز في الوقت المناسب: امنحه مرة أخرى ثم أعد تشغيل الجهاز من إعداداته.</string>
     <string name="note_visualizer">تعذّر الاستماع إلى صوت الجهاز: %1$s</string>
     <string name="note_no_signal">هناك صوت يعمل لكن التطبيق لا يسمعه. غالبًا يُرسَل الصوت إلى جهاز استقبال بصيغة Dolby أو DTS: اختر PCM أو «ستيريو» في إعدادات صوت الجهاز.</string>
     <string name="note_cut_old">تعمل إزالة الموسيقى على Android 10 والأحدث. حاليًا يتم كتم الموسيقى.</string>

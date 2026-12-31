@@ -34,8 +34,12 @@ App languages: English (default), Русский, Türkçe, العربية.
 
    ```
    adb connect TV_ADDRESS
-   adb install -r MusicOff-1.4.apk
+   adb install -r -g MusicOff-1.5.apk
    ```
+
+   Ключ `-g` сразу даёт приложению все нужные доступы, и они не пропадают при отключении питания.
+
+   The `-g` key gives the app all the access it needs right away, and it is not lost when the power is cut.
 
    Если ТВ просит код сопряжения, сначала выполните `adb pair ADDRESS:PORT CODE`. Без компьютера: скопируйте APK на
    флешку и откройте его файловым менеджером на ТВ.
@@ -49,26 +53,37 @@ App languages: English (default), Русский, Türkçe, العربية.
    Open MusicOff, choose the language in the Language row, press “Turn on” and allow audio recording. The microphone is
    not used: Android requires this permission to listen to the sound of the device itself.
 
-5. Для автозапуска, значка, подписи и окна отладки дайте «Доступ: поверх других приложений».
+5. Если ставили без `-g`: для автозапуска, значка, подписи и окна отладки дайте «Доступ: поверх других приложений».
 
-   For autostart, the icon, on-screen messages and the debug window, grant “Access: display over other apps”.
+   If you installed it without `-g`: for autostart, the icon, on-screen messages and the debug window, grant “Access: display over other apps”.
 
-   На телевизорах TCL автозапуск сторонних приложений запрещён отдельно. Разрешите его в программе Safety Guard
-   (Permission Shield → Auto Launch Permission: Auto Manager выключить, MusicOff включить), а если такого пункта нет,
-   выполните на компьютере одну из команд (какая подойдёт, зависит от прошивки):
+   После этого перезагрузите устройство через его настройки. Android 14 сохраняет выданный доступ не сразу, а примерно
+   через полчаса: если раньше выключить устройство из розетки, доступ пропадёт.
 
-   TCL TVs block autostart of third-party apps separately. Allow it in the Safety Guard app (Permission Shield → Auto
-   Launch Permission: turn Auto Manager off, turn MusicOff on). If there is no such item, run one of these commands on a
-   computer (which one works depends on the firmware):
+   Then restart the device from its settings. Android 14 does not save the access right away but after about half an
+   hour: if the device is unplugged before that, the access is lost.
+
+   Телевизоры TCL не дают сторонним приложениям запускаться при включении. Для них в MusicOff есть обход: после
+   установки один раз откройте приложение. Если автозапуск всё равно не работает, разрешите его в программе Safety Guard
+   (Permission Shield → Auto Launch Permission: Auto Manager выключить, MusicOff включить). Если такого пункта нет,
+   выполните на компьютере команды ниже. Из первых двух одна ответит ошибкой, это нормально: название зависит от
+   прошивки. Третья сохраняет разрешение, без неё оно может пропасть при выключении.
+
+   TCL TVs do not let third-party apps start when the TV turns on. MusicOff has a workaround for them: open the app once
+   after installing it. If autostart still does not work, allow it in the Safety Guard app (Permission Shield → Auto
+   Launch Permission: turn Auto Manager off, turn MusicOff on). If there is no such item, run the commands below on a
+   computer. One of the first two will report an error, which is fine: the name depends on the firmware. The third one
+   saves the permission, which may otherwise be lost when the TV is turned off.
 
    ```
    adb shell appops set tv.nomusic AUTO_START allow
    adb shell appops set tv.nomusic APP_AUTO_START allow
+   adb shell appops write-settings
    ```
 
-6. Чтобы не трогать звук в выбранных приложениях, дайте «Доступ: статистика использования».
+6. Если ставили без `-g`: чтобы не трогать звук в выбранных приложениях, дайте «Доступ: статистика использования».
 
-   To leave the sound of chosen apps alone, grant “Access: usage statistics”.
+   If you installed it without `-g`: to leave the sound of chosen apps alone, grant “Access: usage statistics”.
 
 ### Режим вырезания / Removing music under speech
 

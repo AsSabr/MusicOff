@@ -1,5 +1,6 @@
 package tv.nomusic
 
+import android.Manifest
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -45,8 +46,13 @@ object Apps {
     fun hasUsageAccess(context: Context): Boolean {
         val ops = context.getSystemService(AppOpsManager::class.java)
         @Suppress("DEPRECATION")
-        return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) ==
-            AppOpsManager.MODE_ALLOWED
+        return when (ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)) {
+            AppOpsManager.MODE_ALLOWED -> true
+            // Доступ могли выдать и через adb (install -g, pm grant), тогда он записан как обычное разрешение.
+            AppOpsManager.MODE_DEFAULT ->
+                context.checkSelfPermission(Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED
+            else -> false
+        }
     }
 }
 

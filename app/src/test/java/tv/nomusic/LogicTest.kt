@@ -2,6 +2,7 @@ package tv.nomusic
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -11,6 +12,14 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 class LogicTest {
+    @Test fun `обход для TCL включается только на TCL`() {
+        assertTrue(BootInput.isTcl("TCL", "TCL"))
+        assertTrue(BootInput.isTcl("tcl", null))
+        assertTrue(BootInput.isTcl("MediaTek", "TCL"))
+        assertFalse(BootInput.isTcl("Sony", "BRAVIA"))
+        assertFalse(BootInput.isTcl(null, null))
+    }
+
     @Test fun `музыка включается сразу и выключается после паузы`() {
         val d = Decider(0.4f)
         assertEquals(Verdict.CLEAN, d.update(0.1f, 0.9f, 0f, false, 0))

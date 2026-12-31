@@ -42,8 +42,8 @@
     <string name="badge">On-screen message when music is removed</string>
     <string name="debug">Debug window over other apps</string>
     <string name="autostart">Start when the device turns on</string>
-    <string name="autostart_blocked">Needs “Access: display over other apps”</string>
-    <string name="autostart_forbidden">On, but the device did not let the app start. Allow autostart in the device settings (on TCL, in the Safety Guard app) or run on a computer: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart_blocked">No access. Select to grant “Access: display over other apps”</string>
+    <string name="autostart_forbidden">On, but the device did not let the app start. Allow autostart in the device settings (on TCL, in the Safety Guard app) or run on a computer:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
     <string name="access_overlay">Access: display over other apps</string>
     <string name="access_overlay_why">Needed for the icon, messages and autostart</string>
     <string name="access_usage">Access: usage statistics</string>
@@ -65,6 +65,7 @@
     <string name="dbg_lag">Sound is heard %1$s ms late (audio path: %2$s ms)</string>
     <string name="denied">Without permission to record audio the app cannot hear music</string>
     <string name="denied_settings">Allow “Microphone” in the app settings: music cannot be recognized without it</string>
+    <string name="note_no_overlay">No “display over other apps” access, so the icon, messages, debug window and autostart do not work. If you have already granted it, the device did not save it in time: grant it again, then restart the device from its settings.</string>
     <string name="note_visualizer">Cannot listen to the device sound: %1$s</string>
     <string name="note_no_signal">Sound is playing, but the app cannot hear it. It is probably sent to a receiver as Dolby or DTS: choose PCM or Stereo in the device sound settings.</string>
     <string name="note_cut_old">Removing music needs Android 10 or later. For now music is muted.</string>

@@ -41,8 +41,8 @@
     <string name="badge">Müzik kaldırıldığında ekranda bildirim</string>
     <string name="debug">Uygulamaların üzerinde hata ayıklama penceresi</string>
     <string name="autostart">Cihaz açıldığında başlat</string>
-    <string name="autostart_blocked">“Erişim: diğer uygulamaların üzerinde göster” gerekli</string>
-    <string name="autostart_forbidden">Açık, ama cihaz uygulamanın başlamasına izin vermedi. Cihaz ayarlarından otomatik başlatmaya izin verin (TCL’de Safety Guard uygulamasında) ya da bilgisayarda çalıştırın: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart_blocked">Erişim yok. “Erişim: diğer uygulamaların üzerinde göster” iznini vermek için seçin</string>
+    <string name="autostart_forbidden">Açık, ama cihaz uygulamanın başlamasına izin vermedi. Cihaz ayarlarından otomatik başlatmaya izin verin (TCL’de Safety Guard uygulamasında) ya da bilgisayarda çalıştırın:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
     <string name="access_overlay">Erişim: diğer uygulamaların üzerinde göster</string>
     <string name="access_overlay_why">Simge, bildirim ve otomatik başlatma için gerekli</string>
     <string name="access_usage">Erişim: kullanım istatistikleri</string>
@@ -64,6 +64,7 @@
     <string name="dbg_lag">Ses %1$s ms gecikmeyle duyuluyor (ses yolu: %2$s ms)</string>
     <string name="denied">Ses kaydı izni olmadan uygulama müziği duyamaz</string>
     <string name="denied_settings">Uygulama ayarlarından “Mikrofon” iznini verin: bu izin olmadan müzik tanınamaz</string>
+    <string name="note_no_overlay">“Diğer uygulamaların üzerinde göster” erişimi yok; bu yüzden simge, bildirim, hata ayıklama penceresi ve otomatik başlatma çalışmıyor. Daha önce verdiyseniz cihaz bunu zamanında kaydedememiştir: yeniden verin ve cihazı kendi ayarlarından yeniden başlatın.</string>
     <string name="note_visualizer">Cihazın sesi dinlenemiyor: %1$s</string>
     <string name="note_no_signal">Ses çalıyor ama uygulama duyamıyor. Ses büyük olasılıkla Dolby veya DTS olarak alıcıya gidiyor: cihazın ses ayarlarında PCM veya Stereo seçin.</string>
     <string name="note_cut_old">Müzik çıkarma Android 10 ve üzerinde çalışır. Şimdilik müzik susturuluyor.</string>

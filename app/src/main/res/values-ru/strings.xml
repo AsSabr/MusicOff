@@ -41,8 +41,8 @@
     <string name="badge">Подпись на экране, когда музыка убрана</string>
     <string name="debug">Окно отладки поверх приложений</string>
     <string name="autostart">Запускать при включении устройства</string>
-    <string name="autostart_blocked">Нужен «Доступ: поверх других приложений»</string>
-    <string name="autostart_forbidden">Включено, но устройство не дало приложению запуститься. Разрешите автозапуск в настройках устройства (на TCL в программе Safety Guard) или выполните на компьютере: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart_blocked">Нет доступа. Нажмите, чтобы дать «Доступ: поверх других приложений»</string>
+    <string name="autostart_forbidden">Включено, но устройство не дало приложению запуститься. Разрешите автозапуск в настройках устройства (на TCL в программе Safety Guard) или выполните на компьютере:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
     <string name="access_overlay">Доступ: поверх других приложений</string>
     <string name="access_overlay_why">Нужен для значка, подписи и автозапуска</string>
     <string name="access_usage">Доступ: статистика использования</string>
@@ -64,6 +64,7 @@
     <string name="dbg_lag">Опоздание звука: %1$s мс (звуковой тракт: %2$s мс)</string>
     <string name="denied">Без разрешения на запись звука приложение не услышит музыку</string>
     <string name="denied_settings">Разрешите «Микрофон» в настройках приложения: без этого музыку не распознать</string>
+    <string name="note_no_overlay">Нет доступа «поверх других приложений», поэтому не работают значок, подпись, окно отладки и автозапуск. Если вы его уже давали, устройство не успело его сохранить: дайте ещё раз и перезагрузите устройство через его настройки.</string>
     <string name="note_visualizer">Не удаётся послушать звук устройства: %1$s</string>
     <string name="note_no_signal">Звук играет, но приложение его не слышит. Вероятно, он уходит на ресивер в Dolby или DTS: выберите в настройках звука устройства PCM или «Стерео».</string>
     <string name="note_cut_old">Вырезание работает с Android 10. Пока музыка заглушается.</string>

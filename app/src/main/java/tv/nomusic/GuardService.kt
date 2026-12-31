@@ -153,6 +153,7 @@ class GuardService : Service() {
 
     private fun applyPrefs() {
         Autostart.watch(this, prefs.autoStart)
+        BootInput.set(this, prefs.autoStart)
         decider.onThreshold = prefs.threshold
         excluded = prefs.excluded
         if (prefs.mode != Mode.CUT && cut != null) closeCut()
