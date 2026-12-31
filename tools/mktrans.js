@@ -1,5 +1,6 @@
 // Дорожка переходов: музыка -> голос поверх музыки, много раз, разными голосами, мелодиями и громкостями.
 // node mktrans.js [сколько вступлений] [имя] (0 вступлений: все мелодии подряд, без голоса) -> audio/<имя>.wav (48 кГц стерео) и audio/<имя>.json (моменты вступления)
+// OVER=0,-3,-6: на сколько дБ голос громче музыки, по очереди
 const fs=require('fs'),path=require('path');const d=path.join(__dirname,'audio'),R=48000;const N=+(process.argv[2]??42),name=process.argv[3]||'trans';
 function wav(f){const b=fs.readFileSync(f);let p=12,ch=1,r=R,bits=16;for(;;){const id=b.toString('ascii',p,p+4),n=b.readUInt32LE(p+4);if(id==='fmt '){ch=b.readUInt16LE(p+10);r=b.readUInt32LE(p+12);bits=b.readUInt16LE(p+22)}if(id==='data'){if(bits!==16)throw f+': '+bits+' бит';p+=8;const m=Math.floor(Math.min(n,b.length-p)/2/ch),x=new Float32Array(m);for(let i=0;i<m;i++){let s=0;for(let c=0;c<ch;c++)s+=b.readInt16LE(p+2*(i*ch+c));x[i]=s/ch/32768}
  if(r===R)return x;const k=r/R,o=new Float32Array(Math.floor((m-2)/k));for(let i=0;i<o.length;i++){const q=i*k,j=Math.floor(q);o[i]=x[j]+(x[j+1]-x[j])*(q-j)}return o}p+=8+n+(n&1)}}
@@ -12,7 +13,7 @@ const tunes=['Ring05','Ring08','Ring09','Ring03','Alarm05','Ring10','Ring04','Al
 const lines=[];for(let v=1;v<=6;v++){const x=wav(path.join(d,`v${v}.wav`)),w=R/100;let on=-1,quiet=0;const e=[];for(let i=0;i+w<=x.length;i+=w)e.push(rms(x,i,i+w)>.006);for(let i=0;i<=e.length;i++){if(e[i]){if(on<0)on=i;quiet=0}else if(on>=0&&(++quiet>=20||i===e.length)){if(i-quiet-on>70)lines.push([`v${v}`,x.slice(on*w,(i-quiet)*w)]);on=-1}}}
 // чередуем голоса
 const by={};for(const l of lines)(by[l[0]]??=[]).push(l[1]);const order=[];for(let k=0;order.length<lines.length;k++)for(const v in by)if(by[v][k])order.push([v,by[v][k]]);
-const DB=[10,5,0];const parts=[],marks=[];let t=0;
+const DB=(process.env.OVER||'10,5,0').split(',').map(Number);const parts=[],marks=[];let t=0;
 // 4 с одной речи в начале: по ним analyze-скрипты совмещают запись с исходником
 if(N){const s=wav(path.join(d,"v1.wav")),y=new Float32Array(4*R),g=10**(-20/20)/rms(s);for(let k=0;k<y.length;k++)y[k]=s[k]*g*Math.min(1,(y.length-k)/960);parts.push(y);t=4}
 for(let i=0;i<N;i++){const [mn,m]=tunes[i%tunes.length],[vn,s]=order[i%order.length],over=DB[i%3];const gap=2.6+(i*7%10)/10,len=Math.min(2.6,s.length/R),n=Math.round((gap+len+.3)*R),y=new Float32Array(n);

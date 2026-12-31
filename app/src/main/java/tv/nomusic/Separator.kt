@@ -1,44 +1,47 @@
 package tv.nomusic
 
-import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
 import android.content.Context
-import java.nio.FloatBuffer
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sqrt
 
-/** GTCRN: выделяет голос из смеси кадрами по 16 мс. Задержка: один кадр ([HOP] отсчётов, 16 кГц). */
-class Separator(context: Context) : AutoCloseable {
-    private val env = OrtEnvironment.getEnvironment()
-    private val session: OrtSession = env.createSession(
-        context.assets.open("gtcrn.onnx").use { it.readBytes() },
-        OrtSession.SessionOptions().apply { setIntraOpNumThreads(1); setInterOpNumThreads(1) }
-    )
+/** Выделяет голос из смеси кадрами по 16 мс ([HOP] отсчётов, 16 кГц). Задержка: один кадр. */
+class Separator(weights: FloatArray) {
+    constructor(context: Context) : this(context.assets.open("gtcrn.bin").use { floats(it.readBytes()) })
+
+    private val net = Gtcrn(weights)
     private val fft = Fft(N)
     private val win = FloatArray(N) { sqrt(0.5 - 0.5 * cos(2 * PI * it / N)).toFloat() }
     private val frame = FloatArray(N)
     private val tail = FloatArray(HOP)
     private val re = FloatArray(N)
     private val im = FloatArray(N)
-    private val spec = FloatArray(BINS * 2)
-    private var conv = FloatArray(2 * 16 * 16 * 33)
-    private var tra = FloatArray(2 * 3 * 16)
-    private var inter = FloatArray(2 * 33 * 16)
+
+    /** Средние квадраты последнего кадра до и после выделения голоса. */
+    var inPower = 0.0
+        private set
+    var voicePower = 0.0
+        private set
 
     fun reset() {
-        frame.fill(0f); tail.fill(0f); conv.fill(0f); tra.fill(0f); inter.fill(0f)
+        frame.fill(0f); tail.fill(0f); net.reset()
     }
 
-    fun process(src: FloatArray, dst: FloatArray) {
+    /** Только измеряет [inPower] и [voicePower]: сам голос не восстанавливает. */
+    fun measure(src: FloatArray) {
         System.arraycopy(frame, HOP, frame, 0, HOP)
         System.arraycopy(src, 0, frame, HOP, HOP)
         for (i in 0 until N) { re[i] = frame[i] * win[i]; im[i] = 0f }
         fft.forward(re, im)
-        for (k in 0 until BINS) { spec[2 * k] = re[k]; spec[2 * k + 1] = im[k] }
-        infer()
-        for (k in 0 until BINS) { re[k] = spec[2 * k]; im[k] = spec[2 * k + 1] }
+        inPower = power()
+        net.process(re, im)
+        voicePower = power()
+    }
+
+    fun process(src: FloatArray, dst: FloatArray) {
+        measure(src)
         im[0] = 0f; im[HOP] = 0f
         for (k in 1 until HOP) { re[N - k] = re[k]; im[N - k] = -im[k] }
         fft.inverse(re, im)
@@ -48,30 +51,19 @@ class Separator(context: Context) : AutoCloseable {
         }
     }
 
-    private fun infer() {
-        val inputs = mapOf(
-            "mix" to tensor(spec, 1, BINS.toLong(), 1, 2),
-            "conv_cache" to tensor(conv, 2, 1, 16, 16, 33),
-            "tra_cache" to tensor(tra, 2, 3, 1, 1, 16),
-            "inter_cache" to tensor(inter, 2, 1, 33, 16),
-        )
-        try {
-            session.run(inputs).use { r ->
-                (r.get("enh").get() as OnnxTensor).floatBuffer.get(spec)
-                (r.get("conv_cache_out").get() as OnnxTensor).floatBuffer.get(conv)
-                (r.get("tra_cache_out").get() as OnnxTensor).floatBuffer.get(tra)
-                (r.get("inter_cache_out").get() as OnnxTensor).floatBuffer.get(inter)
-            }
-        } finally { inputs.values.forEach { it.close() } }
+    /** По спектру: половина частот дважды, окно в среднем пропускает половину энергии. */
+    private fun power(): Double {
+        var s = 0f
+        for (k in 0 until BINS) s += re[k] * re[k] + im[k] * im[k]
+        return s * 4.0 / N / N
     }
-
-    private fun tensor(a: FloatArray, vararg shape: Long) = OnnxTensor.createTensor(env, FloatBuffer.wrap(a), shape)
-
-    override fun close() = session.close()
 
     companion object {
         const val N = 512
         const val HOP = 256
         const val BINS = 257
+
+        fun floats(bytes: ByteArray) =
+            FloatArray(bytes.size / 4).also { ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(it) }
     }
 }

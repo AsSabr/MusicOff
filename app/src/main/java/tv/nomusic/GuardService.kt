@@ -93,7 +93,7 @@ class GuardService : Service() {
         val src = VisualizerSource(visRing).also { it.start(); source = it }
         val cls = Classifier(this).also { classifier = it }
         detector = Detector(cls, decider, Detector.Input(visRing) { src.levelDb }, ::onResult).also { it.start() }
-        spotter = VoiceSpotter(this, { detector?.input }, ::voiceMatters, { src.quiet }, ::onVoice).also { it.start() }
+        spotter = VoiceSpotter(this, { detector?.input }, ::voiceUseful, { voiceUseful() && verdict != Verdict.CLEAN }, { src.quiet }, ::onVoice).also { it.start() }
         val t = HandlerThread("guard").also { it.start(); worker = it }
         val apps = ForegroundApp(this)
         val h = Handler(t.looper)
@@ -166,7 +166,7 @@ class GuardService : Service() {
     @Volatile private var fastVoice = true
 
     /** Быстрый признак голоса нужен, только когда музыка есть и речь под неё надо пропускать. */
-    private fun voiceMatters() = fastVoice && verdict != Verdict.CLEAN && !isExcluded() &&
+    private fun voiceUseful() = fastVoice && !isExcluded() &&
         (prefs.mixedAction != Action.MUTE || cut?.engaged == true)
 
     private fun onVoice() {
@@ -208,10 +208,17 @@ class GuardService : Service() {
         val s = scores
         if (phase != shown) {
             shown = phase
-            Log.i("NoMusic", "phase=$phase music=${s?.music} speech=${s?.speech} fast=$fast switch=${muter?.switchMs}")
-            diagnostics.event(ui.getString(Diagnostics.phaseText(phase)) + if (fast) " ⚡" else "")
+            Log.i("NoMusic", "phase=$phase music=${s?.music} speech=${s?.speech} fast=$fast${voiceFacts(v)} switch=${muter?.switchMs}")
+            diagnostics.event(ui.getString(Diagnostics.phaseText(phase)) + (if (fast) " ⚡" else "") + voiceFacts(v))
         }
         publish(phase, s?.music ?: 0f, s?.speech ?: 0f, inferMs)
+    }
+
+    /** Когда звук вернулся поверх музыки: насколько был слышен голос и что мешало ему поверить. */
+    private fun voiceFacts(v: Verdict): String {
+        val sp = spotter
+        if (v != Verdict.MIXED || !fastVoice || sp == null || sp.tooSlow) return ""
+        return " ${sp.recentDb}${decider.doubts(SystemClock.elapsedRealtime())}"
     }
 
     private fun publish(phase: Phase, music: Float, speech: Float, inferMs: Int) {

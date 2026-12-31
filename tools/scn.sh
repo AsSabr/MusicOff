@@ -4,7 +4,8 @@
 #   volume       запасное заглушение громкостью, громкость 15
 #   volume-mid   то же при громкости 8
 #   voice        голос вступает поверх музыки, «Не трогать звук»: за сколько возвращается звук
-#   voice-band   то же, «Оставить полосу голоса»
+#   voice-loud   то же, но музыка громче голоса, как часто бывает в фильмах
+#   voice-band   как voice, «Оставить полосу голоса»
 #   voice-volume то же, «Не трогать звук», запасное заглушение громкостью
 # APK=путь: проверить другую отладочную сборку, OUT=имя: другое имя результата
 # Несколько сценариев сразу: разные порты (5554, 5556, 5558, 5560) и запуск с паузой около 10 с.
@@ -16,14 +17,16 @@ case "$N" in
   volume) VOL=15; PREP='touch files/force_volume';;
   volume-mid) VOL=8; PREP='touch files/force_volume';;
   voice) VOL=15; TRACK=live; PREP='cat /data/local/tmp/voice.xml > shared_prefs/settings.xml';;
+  voice-loud) VOL=15; TRACK=loud; PREP='cat /data/local/tmp/voice.xml > shared_prefs/settings.xml';;
   voice-volume) VOL=15; TRACK=live; PREP='touch files/force_volume; cat /data/local/tmp/voice.xml > shared_prefs/settings.xml';;
   voice-band) VOL=15; TRACK=live; PREP='true';;
-  *) echo "scn.sh <mute|cut|volume|volume-mid|voice|voice-band|voice-volume> [порт]"; exit 2;;
+  *) echo "scn.sh <mute|cut|volume|volume-mid|voice|voice-loud|voice-band|voice-volume> [порт]"; exit 2;;
 esac
 MODE=$N; N=${OUT:-$N}; TRACK=${TRACK:-test}
 T="$(cygpath -m "$(cd "$(dirname "$0")" && pwd)")"; SP="$T/out"; W="$SP/emu-$N.wav"; mkdir -p "$SP"
 [ -f "$T/audio/test.wav" ] || node "$T/mk.js" >/dev/null || exit 1
 [ -f "$T/audio/live.wav" ] || node "$T/mktrans.js" 9 live >/dev/null || exit 1
+[ -f "$T/audio/loud.wav" ] || OVER=-1,-4,-7 node "$T/mktrans.js" 9 loud >/dev/null || exit 1
 LEN=$(( ($(stat -c %s "$T/audio/$TRACK.wav") - 44) / 192000 + 1 ))
 . /n/android-tools/env.sh; export MSYS_NO_PATHCONV=1; S="-s emulator-$P"; B="$(cygpath -m "$NOMUSIC_BUILD_DIR")"
 A1="${APK:-$B/app/outputs/apk/debug/app-debug.apk}"; A2="$B/testplayer/outputs/apk/debug/testplayer-debug.apk"
@@ -45,5 +48,5 @@ B=$(stat -c %s "$W"); adb.exe $S logcat -d -v epoch -s NoMusic NoMusicDet TestPl
 adb.exe $S emu kill >/dev/null 2>&1; wait
 node -e "
 const fs=require('fs');const [a,b]=process.argv.slice(1,3).map(Number);const f=fs.openSync(process.argv[3],'r');const o=44+Math.max(0,Math.floor((a-44)/4))*4;const n=Math.max(0,Math.min(fs.fstatSync(f).size,b+400000)-o);const x=Buffer.alloc(n);fs.readSync(f,x,0,n,o);fs.writeFileSync(process.argv[4],x)" $A $B "$W" "$SP/$N.raw"
-echo "=== $N (bytes $A..$B)"; if [ $TRACK = live ]; then node "$T/onset.js" $N; exit; fi; node "$T/analyze.js" $N; echo "top:"; cat "$SP/$N.top" "$SP/$N.vol"
+echo "=== $N (bytes $A..$B)"; if [ $TRACK != test ]; then node "$T/onset.js" $N $TRACK; exit; fi; node "$T/analyze.js" $N; echo "top:"; cat "$SP/$N.top" "$SP/$N.vol"
 case "$MODE" in volume*) ;; *) node "$T/sep.js" $N;; esac

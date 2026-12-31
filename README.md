@@ -34,7 +34,7 @@ App languages: English (default), Русский, Türkçe, العربية.
 
    ```
    adb connect TV_ADDRESS
-   adb install -r MusicOff-1.1.apk
+   adb install -r MusicOff-1.2.apk
    ```
 
    Если ТВ просит код сопряжения, сначала выполните `adb pair ADDRESS:PORT CODE`. Без компьютера: скопируйте APK на
@@ -96,10 +96,10 @@ Each of them can be turned off with its own row in the settings.
 ## Известные ограничения / Known limitations
 
 - Музыка заглушается примерно через секунду: столько звука нужно модели. Голос возвращается быстрее, обычно за
-  0,1–0,3 с (замер на эмуляторе).
+  0,1–0,2 с (замер на эмуляторе). Если голос намного тише музыки, приложение может его не заметить.
 
   Music is muted after about a second: the model needs that much sound. The voice comes back faster, usually within
-  0.1–0.3 s (measured on an emulator).
+  0.1–0.2 s (measured on an emulator). If the voice is much quieter than the music, the app may miss it.
 
 - Быстрый возврат голоса может принять пение за речь и на секунду пропустить песню. Если это мешает, выберите
   «Возврат голоса» → «Осторожно».
@@ -127,11 +127,12 @@ Each of them can be turned off with its own row in the settings.
 | Часть / Part | Файл / File | Что делает / What it does |
 |---|---|---|
 | Прослушивание<br>Listening | `VisualizerSource.kt` | Берёт общий звук через `Visualizer` (сессия 0) и склеивает снимки в поток<br>Takes the overall sound from `Visualizer` (session 0) and stitches the snapshots into a stream |
-| Распознавание<br>Recognition | `Classifier.kt`, `Detector.kt` | Модель YAMNet, около 5 проверок в секунду<br>YAMNet model, about 5 checks per second |
-| Быстрый голос<br>Fast voice | `VoiceSpotter.kt` | Пока музыка заглушена, ловит первое слово моделью GTCRN и сразу возвращает звук<br>While music is muted, catches the first word with the GTCRN model and brings the sound back at once |
+| Распознавание<br>Recognition | `Classifier.kt`, `Detector.kt` | Модель YAMNet, 5 проверок в секунду, а пока звучит музыка, 10<br>YAMNet model, 5 checks per second, 10 while music is playing |
+| Быстрый голос<br>Fast voice | `VoiceSpotter.kt` | Всё время слушает голос моделью GTCRN и, если под музыку заговорили, сразу возвращает звук<br>Listens for a voice all the time with the GTCRN model and brings the sound back at once when someone speaks over music |
+| Выделение голоса<br>Voice extraction | `Gtcrn.kt`, `Separator.kt` | Модель GTCRN, посчитанная напрямую на Kotlin: в 8 раз быстрее универсального движка<br>GTCRN model computed directly in Kotlin: 8 times faster than a general-purpose engine |
 | Решение<br>Decision | `Decider.kt` | Музыка, речь под музыку или музыки нет; проверяет быстрый голос<br>Music, speech over music or no music; double-checks the fast voice |
 | Заглушение<br>Muting | `Muter.kt` | `DynamicsProcessing` на сессии 0; запасной вариант: громкость<br>`DynamicsProcessing` on session 0; the fallback is the volume |
-| Вырезание<br>Removal | `CutEngine.kt`, `Separator.kt`, `Sessions.kt` | Захват звука, модель GTCRN, проигрывание только голоса<br>Sound capture, GTCRN model, playing back only the voice |
+| Вырезание<br>Removal | `CutEngine.kt`, `Sessions.kt` | Захват звука, модель GTCRN, проигрывание только голоса<br>Sound capture, GTCRN model, playing back only the voice |
 | Служба и экраны<br>Service and screens | `GuardService.kt`, `MainActivity.kt`, `AppsActivity.kt` | Работа в фоне, настройки, список приложений<br>Background work, settings, list of apps |
 | Поверх приложений<br>Over other apps | `Overlay.kt`, `Diagnostics.kt` | Значок в углу, подпись, окно отладки<br>Corner icon, message, debug window |
 | Языки<br>Languages | `Lang.kt`, `res/values*` | Язык выбирается в приложении, по умолчанию английский<br>The language is chosen in the app, English by default |
@@ -171,3 +172,7 @@ in [tools/README.md](tools/README.md) (in Russian).
 
 - YAMNet, Google, Apache License 2.0
 - GTCRN, Rong Xiaobin, MIT ([LICENSE-gtcrn.txt](app/src/main/assets/LICENSE-gtcrn.txt))
+
+  Веса для `Gtcrn.kt` лежат в `gtcrn.bin`. Их готовит `tools/gtcrn.js` из файла `gtcrn_simple.onnx` авторов модели.
+
+  The weights for `Gtcrn.kt` are in `gtcrn.bin`. `tools/gtcrn.js` makes them from the model authors' `gtcrn_simple.onnx`.

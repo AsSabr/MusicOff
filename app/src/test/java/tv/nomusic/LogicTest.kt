@@ -60,9 +60,7 @@ class LogicTest {
         assertEquals(Verdict.CLEAN, d.voice(0)) // музыки нет: нечего возвращать
         assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 100))
         assertEquals(Verdict.MIXED, d.voice(2000))
-        assertTrue(d.onTrial)
-        assertEquals(Verdict.MIXED, d.update(0.9f, 0.02f, 0f, false, 2200, shortSpeech = true))
-        assertTrue(!d.onTrial)
+        assertEquals(Verdict.MIXED, d.updateShort(0.07f, 0f, 2200))
         assertEquals(Verdict.MIXED, d.update(0.9f, 0f, 0f, false, 3000)) // пауза между словами
         assertEquals(Verdict.MIXED, d.voice(3000)) // голос ещё слышен
         assertEquals(Verdict.MIXED, d.update(0.9f, 0f, 0f, false, 3800))
@@ -76,27 +74,87 @@ class LogicTest {
         music(2000)
         assertEquals(Verdict.MIXED, d.voice(t))
         assertEquals(Verdict.MUSIC, music(1000))
-        assertEquals(Verdict.MUSIC, d.voice(t)) // первые 4 с больше не верим
-        music(4000)
+        assertEquals(Verdict.MUSIC, d.voice(t)) // первую секунду больше не верим
+        music(2000)
         assertEquals(Verdict.MIXED, d.voice(t))
-        music(5000)
-        assertEquals(Verdict.MUSIC, d.voice(t)) // теперь ждём 8 с
-        music(5000)
+        music(2000)
+        assertEquals(Verdict.MUSIC, d.voice(t)) // теперь ждём 2 с
+        music(2000)
         assertEquals(Verdict.MIXED, d.voice(t))
+    }
+
+    @Test fun `слышный всё время голос получает отсрочку, но не бесконечную`() {
+        fun muteAt(speech: Float, every: Int): Long {
+            val d = Decider(0.4f)
+            d.update(0.9f, 0f, 0f, false, 0)
+            for (k in 125..1000) { // кадры по 16 мс, каждые 192 мс проверка моделью
+                val t = k * 16L
+                if (k % every == 0) d.voice(t)
+                if (k % 12 == 0 && d.update(0.9f, speech, 0f, false, t) == Verdict.MUSIC && k > 130) return t - 2000
+            }
+            return -1
+        }
+        assertTrue(muteAt(0.03f, 1) in 2700..3500) // две отсрочки
+        assertTrue(muteAt(0f, 1) in 900..1200) // модель речи совсем не слышит
+        assertTrue(muteAt(0.03f, 5) in 900..1200) // голос лишь мелькает
+        assertTrue(muteAt(0f, 125) in 400..600) // мелькнул один раз и пропал
+    }
+
+    @Test fun `начало речи видно по короткому окну, но хвост речи до музыки не в счёт`() {
+        val d = Decider(0.4f)
+        assertEquals(Verdict.CLEAN, d.updateShort(0.9f, 0f, 0)) // музыки нет: решать нечего
+        d.update(0.9f, 0f, 0f, false, 1000)
+        assertEquals(Verdict.MUSIC, d.updateShort(0.9f, 0f, 1300))
+        assertEquals(Verdict.MUSIC, d.updateShort(0.08f, 0f, 2000))
+        assertEquals(Verdict.MUSIC, d.updateShort(0.3f, 0.4f, 2100)) // пение
+        assertEquals(Verdict.MIXED, d.updateShort(0.3f, 0f, 2200))
+        assertEquals(Verdict.MIXED, d.updateShort(0f, 0f, 2300))
+        assertEquals(Verdict.MUSIC, d.update(0.9f, 0f, 0f, false, 3200))
+    }
+
+    @Test fun `выделение голоса совпадает с исходной моделью`() {
+        // Вход и выход 40 кадров, посчитанные движком ONNX Runtime по исходному файлу модели.
+        val b = java.nio.ByteBuffer.wrap(javaClass.getResource("/gtcrn.s16")!!.readBytes()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        val sep = Separator(Separator.floats(File("src/main/assets/gtcrn.bin").readBytes()))
+        val src = FloatArray(Separator.HOP)
+        val dst = FloatArray(Separator.HOP)
+        repeat(2) { // второй раз: сброс возвращает модель в исходное состояние
+            b.rewind(); sep.reset()
+            var peak = 0
+            repeat(40) {
+                for (i in src.indices) src[i] = b.short / 32768f
+                sep.process(src, dst)
+                for (v in dst) { val e = b.short.toInt(); peak = maxOf(peak, abs(e)); assertEquals(e / 32768f, v, 4e-5f) }
+            }
+            assertTrue("в записи есть голос: $peak", peak > 1000)
+        }
+    }
+
+    @Test fun `мощность голоса по спектру равна мощности по отсчётам`() {
+        val sep = Separator(Separator.floats(File("src/main/assets/gtcrn.bin").readBytes()))
+        val src = FloatArray(Separator.HOP)
+        repeat(4) { k -> for (i in src.indices) src[i] = 0.2f * sin(2 * PI * 440 * (k * 256 + i) / 16000).toFloat(); sep.measure(src) }
+        assertEquals(0.02, sep.inPower, 0.0005)
+        for (v in listOf(-9f, -2f, -0.3f, 0f, 0.01f, 1f, 5f)) assertEquals(kotlin.math.tanh(v), Gtcrn.tanh(v), 2e-6f)
     }
 
     @Test fun `под пение быстрый голос не срабатывает`() {
         val d = Decider(0.4f)
         d.update(0.9f, 0.01f, 0.05f, false, 0)
-        assertEquals(Verdict.MUSIC, d.voice(5000))
-        assertEquals(Verdict.MIXED, d.voice(8100))
+        assertEquals(Verdict.MUSIC, d.voice(3900))
+        assertEquals("♪", d.doubts(3900))
+        assertEquals(Verdict.MIXED, d.voice(4100))
+        assertEquals("", d.doubts(4100))
+        val e = Decider(0.4f)
+        e.update(0.9f, 0.3f, 0.05f, false, 0) // стык речи и музыки, а не пение
+        assertEquals(Verdict.MIXED, e.voice(500))
     }
 
     @Test fun `доля голоса считается по последним 128 мс`() {
         val g = VoiceGate()
         repeat(20) { assertTrue(!g.push(0.01, 0.0005)) } // музыка: модель её убирает
         val n = (1..20).first { g.push(0.02, 0.018) }
-        assertTrue("сработал через $n кадров", n in 2..5)
+        assertTrue("сработал через $n кадров", n in 1..4)
         g.reset()
         repeat(20) { assertTrue(!g.push(1e-9, 1e-9)) } // почти тишина
         g.reset()

@@ -46,7 +46,7 @@ class BenchActivity : Activity() {
         }
     }
 
-    private fun separate(x: FloatArray, ends: List<Int>) = Separator(this).use { sep ->
+    private fun separate(x: FloatArray, ends: List<Int>) = Separator(this).let { sep ->
         val src = FloatArray(Separator.HOP)
         val dst = FloatArray(Separator.HOP)
         var fed = 0
@@ -59,7 +59,7 @@ class BenchActivity : Activity() {
                 fed += Separator.HOP
                 val a = src.fold(0.0) { s, v -> s + v * v }
                 val b = dst.fold(0.0) { s, v -> s + v * v }
-                hops += db(a) to db(b)
+                hops += db(sep.inPower * STEP) to db(sep.voicePower * STEP)
                 eIn += a
                 eOut += b
             }

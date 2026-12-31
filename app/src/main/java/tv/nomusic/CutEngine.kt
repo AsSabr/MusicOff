@@ -58,7 +58,6 @@ class CutEngine(
         wake()
         threads.forEach { it.join(2000) }
         sessions.release()
-        separator.close()
     }
 
     private fun wake() = synchronized(lock) { lock.notifyAll() }
