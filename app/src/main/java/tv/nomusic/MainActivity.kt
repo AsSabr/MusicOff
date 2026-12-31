@@ -1,0 +1,144 @@
+package tv.nomusic
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.res.Configuration
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import tv.nomusic.GuardState.Phase
+
+class MainActivity : GuardActivity() {
+    private lateinit var prefs: Prefs
+    private lateinit var status: TextView
+    private lateinit var detail: TextView
+    private lateinit var note: TextView
+    private lateinit var musicBar: ProgressBar
+    private lateinit var speechBar: ProgressBar
+    private lateinit var toggle: Row
+    private lateinit var mode: Row
+    private lateinit var sensitivity: Row
+    private lateinit var mixed: Row
+    private lateinit var apps: Row
+    private lateinit var badge: Row
+    private lateinit var autostart: Row
+    private lateinit var overlayAccess: Row
+    private lateinit var usageAccess: Row
+    private val observer: (GuardState.Snapshot) -> Unit = { render(it) }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        prefs = Prefs(this)
+        val wide = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val pad = Ui.dp(this, if (wide) 40 else 20)
+        val root = LinearLayout(this).apply {
+            orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            setBackgroundColor(Ui.BG)
+            setPadding(pad, Ui.dp(this@MainActivity, 28), pad, Ui.dp(this@MainActivity, 20))
+        }
+        root.addView(statusPanel(), if (wide) LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { marginEnd = pad }
+        else LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = pad })
+        root.addView(ScrollView(this).apply { addView(rows()); isVerticalScrollBarEnabled = false },
+            if (wide) LinearLayout.LayoutParams(0, MATCH_PARENT, 1.25f) else LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        setContentView(root)
+        toggle.requestFocus()
+    }
+
+    private fun statusPanel() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(Ui.text(context, getString(R.string.app_name), 28f, bold = true))
+        status = Ui.text(context, "", 21f, bold = true).also { addView(it, top(18)) }
+        detail = Ui.text(context, "", 14f, Ui.DIM).also { addView(it, top(4)) }
+        addView(Ui.text(context, getString(R.string.music), 14f, Ui.DIM), top(18))
+        musicBar = bar().also { addView(it, top(2)) }
+        addView(Ui.text(context, getString(R.string.speech), 14f, Ui.DIM), top(8))
+        speechBar = bar().also { addView(it, top(2)) }
+        note = Ui.text(context, "", 14f, Ui.WARN).also { addView(it, top(16)) }
+    }
+
+    private fun top(dp: Int) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = Ui.dp(this@MainActivity, dp) }
+    private fun bar() = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+
+    private fun rows() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        fun row(title: Int, click: () -> Unit) = Row(context, getString(title), click).also { addView(it) }
+        toggle = row(R.string.turn_on) { if (GuardState.current.phase == Phase.OFF) startGuard() else GuardService.stop(context) }
+        mode = row(R.string.mode) {
+            prefs.mode = if (prefs.mode == Mode.MUTE) Mode.CUT else Mode.MUTE
+            changed()
+            if (prefs.mode == Mode.CUT && GuardState.current.phase != Phase.OFF) startGuard()
+        }
+        sensitivity = row(R.string.sensitivity) { prefs.sensitivity = (prefs.sensitivity + 1) % 3; changed() }
+        mixed = row(R.string.mixed) { prefs.mixedAction = Action.entries[(prefs.mixedAction.ordinal + 1) % 3]; changed() }
+        apps = row(R.string.apps) { startActivity(Intent(context, AppsActivity::class.java)) }
+        badge = row(R.string.badge) { prefs.overlay = !prefs.overlay; changed() }
+        autostart = row(R.string.autostart) { prefs.autoStart = !prefs.autoStart; changed() }
+        overlayAccess = row(R.string.access_overlay) { openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "SYSTEM_ALERT_WINDOW") }
+        usageAccess = row(R.string.access_usage) { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, "GET_USAGE_STATS") }
+    }
+
+    private fun changed() {
+        refresh()
+        if (GuardState.current.phase != Phase.OFF) GuardService.reload(this)
+    }
+
+    private fun refresh() {
+        mode.value = getString(if (prefs.mode == Mode.MUTE) R.string.mode_mute else R.string.mode_cut)
+        sensitivity.value = resources.getStringArray(R.array.sensitivity)[prefs.sensitivity]
+        mixed.value = resources.getStringArray(R.array.mixed)[prefs.mixedAction.ordinal]
+        val n = prefs.excluded.size
+        apps.value = if (n == 0) getString(R.string.apps_all) else getString(R.string.apps_excluded, n)
+        badge.value = onOff(prefs.overlay)
+        autostart.value = if (prefs.autoStart && !Autostart.allowed(this)) getString(R.string.autostart_blocked) else onOff(prefs.autoStart)
+        overlayAccess.value = access(Settings.canDrawOverlays(this), R.string.access_overlay_why)
+        usageAccess.value = access(Apps.hasUsageAccess(this), R.string.access_usage_why)
+    }
+
+    private fun onOff(v: Boolean) = getString(if (v) R.string.on else R.string.off)
+    private fun access(ok: Boolean, why: Int) = if (ok) getString(R.string.granted) else getString(why)
+
+    private fun render(s: GuardState.Snapshot) {
+        toggle.title = getString(if (s.phase == Phase.OFF) R.string.turn_on else R.string.turn_off)
+        status.setText(
+            when (s.phase) {
+                Phase.OFF -> R.string.st_off
+                Phase.IDLE -> R.string.st_idle
+                Phase.LISTENING -> R.string.st_listening
+                Phase.MUTED -> R.string.st_muted
+                Phase.FILTERED -> R.string.st_filtered
+                Phase.CUTTING -> R.string.st_cutting
+                Phase.EXCLUDED -> R.string.st_excluded
+            }
+        )
+        detail.text = listOfNotNull(
+            s.app?.let { getString(R.string.now_app, it) },
+            if (s.inferMs > 0) getString(R.string.infer, s.inferMs) else null
+        ).joinToString("  ·  ")
+        musicBar.progress = (s.music * 100).toInt()
+        speechBar.progress = (s.speech * 100).toInt()
+        note.text = s.note ?: if (s.phase == Phase.OFF) getString(R.string.privacy) else ""
+    }
+
+    private fun openSettings(action: String, op: String) {
+        val pkg = Uri.parse("package:$packageName")
+        for (i in listOf(Intent(action, pkg), Intent(action), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))) {
+            try { startActivity(i); return } catch (_: ActivityNotFoundException) { } catch (_: SecurityException) { }
+        }
+        Toast.makeText(this, "adb shell appops set $packageName $op allow", Toast.LENGTH_LONG).show()
+    }
+
+    override fun onResume() { super.onResume(); refresh(); GuardState.observe(observer) }
+    override fun onPause() { GuardState.remove(observer); super.onPause() }
+
+    override fun onGuardDenied() = Toast.makeText(
+        this, if (Build.VERSION.SDK_INT >= 30) R.string.denied_settings else R.string.denied, Toast.LENGTH_LONG
+    ).show()
+}

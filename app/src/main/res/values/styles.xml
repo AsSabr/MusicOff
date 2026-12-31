@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_bg">#2F6FED</color>
+    <style name="Theme.NoMusic" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#5B93FF</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <style name="Theme.NoMusic.Invisible" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>
