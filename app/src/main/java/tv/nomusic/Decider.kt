@@ -21,6 +21,8 @@ class Decider(@Volatile var onThreshold: Float = 0.4f) {
     private var speechOn = false
     private var lastSpeechMs = 0L
     private var speechOverMusic = false
+    private var talkSinceMs = NEVER
+    private var lastTalkMs = NEVER
     private var trialMs = NEVER
     private var trialChecks = 0
     private var trialPause: Pause? = null
@@ -113,6 +115,8 @@ class Decider(@Volatile var onThreshold: Float = 0.4f) {
     }
 
     private fun confirm(nowMs: Long) {
+        if (nowMs - lastTalkMs > TALK_GAP_MS) talkSinceMs = nowMs
+        lastTalkMs = nowMs
         speechOn = true
         speechOverMusic = musicOn
         lastSpeechMs = nowMs
@@ -134,7 +138,12 @@ class Decider(@Volatile var onThreshold: Float = 0.4f) {
             }
         } else if (speechOn) {
             // Если говорили до музыки, долго не ждём: скорее всего, речь закончилась и началась песня.
-            val hold = if (speechOverMusic) SPEECH_HOLD_MS else SPEECH_BEFORE_MUSIC_HOLD_MS
+            // В разговоре между фразами ждём дольше, иначе звук дёргается и теряются первые слова.
+            val hold = when {
+                !speechOverMusic -> SPEECH_BEFORE_MUSIC_HOLD_MS
+                lastTalkMs - talkSinceMs >= TALK_MS -> TALK_HOLD_MS
+                else -> SPEECH_HOLD_MS
+            }
             if (nowMs - lastSpeechMs > hold) speechOn = false
         }
     }
@@ -151,7 +160,7 @@ class Decider(@Volatile var onThreshold: Float = 0.4f) {
     fun doubts(nowMs: Long) = (if (sang(nowMs)) "♪" else "") + if (jumpPause.over(nowMs)) "" else "⏸"
 
     @Synchronized
-    fun reset() { musicOn = false; speechOn = false; trialMs = NEVER }
+    fun reset() { musicOn = false; speechOn = false; trialMs = NEVER; talkSinceMs = NEVER; lastTalkMs = NEVER }
 
     companion object {
         private const val NEVER = Long.MIN_VALUE / 2
@@ -164,6 +173,10 @@ class Decider(@Volatile var onThreshold: Float = 0.4f) {
         const val SPEECH_ON = 0.35f
         const val SPEECH_OVER_MUSIC = 0.12f
         const val SPEECH_HOLD_MS = 800L
+        /** Говорят хотя бы столько, с паузами не длиннее [TALK_GAP_MS]: это разговор, а не ошибка модели. */
+        const val TALK_MS = 1000L
+        const val TALK_GAP_MS = 2500L
+        const val TALK_HOLD_MS = 1500L
         const val SPEECH_BEFORE_MUSIC_HOLD_MS = 250L
         const val SHORT_MS = 488L
         /** Музыка без голоса даёт по очищенному звуку до 0,04, речь через четверть секунды обычно больше 0,5. */

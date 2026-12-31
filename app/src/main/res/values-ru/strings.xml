@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="version">Версия %1$s</string>
     <string name="notification_text">Слежу за звуком и убираю музыку</string>
     <string name="turn_on">Включить</string>
     <string name="turn_off">Выключить</string>
@@ -27,21 +28,21 @@
     <string name="mixed">Если под музыку говорят</string>
     <string name="fast_voice">Возврат голоса</string>
     <string name="fast_voice_on">Быстро: с первого слова</string>
-    <string name="fast_voice_off">Осторожно: примерно на полсекунды позже</string>
+    <string name="fast_voice_off">Осторожно: лучше глушит песни со словами, но часто теряет речь за громкой музыкой</string>
     <string name="apps">Приложения</string>
     <string name="apps_all">Слежу за всеми</string>
     <string name="apps_excluded">Не трогаю: %1$d</string>
-    <string name="apps_hint">Нажмите ОК, чтобы включить или отключить слежение за приложением.</string>
-    <string name="apps_hint_access">Чтобы исключения работали, дайте «Доступ к статистике использования» на главном экране.</string>
+    <string name="apps_hint">Выберите приложение, чтобы включить или отключить слежение за ним.</string>
+    <string name="apps_hint_access">Чтобы исключения работали, разрешите на главном экране «Доступ: статистика использования».</string>
     <string name="app_watch">Убирать музыку</string>
     <string name="app_skip">Не трогать звук</string>
     <string name="app_media">"  ·  мультимедиа"</string>
     <string name="icon">Значок в углу, пока приложение работает</string>
     <string name="badge">Подпись на экране, когда музыка убрана</string>
     <string name="debug">Окно отладки поверх приложений</string>
-    <string name="autostart">Запускать при включении ТВ</string>
-    <string name="autostart_blocked">Нужен доступ «Поверх других приложений»</string>
-    <string name="autostart_forbidden">Включено, но ТВ не дал приложению запуститься. На TCL разрешите автозапуск в программе Safety Guard или выполните на компьютере: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart">Запускать при включении устройства</string>
+    <string name="autostart_blocked">Нужен «Доступ: поверх других приложений»</string>
+    <string name="autostart_forbidden">Включено, но устройство не дало приложению запуститься. Разрешите автозапуск в настройках устройства (на TCL в программе Safety Guard) или выполните на компьютере: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">Доступ: поверх других приложений</string>
     <string name="access_overlay_why">Нужен для значка, подписи и автозапуска</string>
     <string name="access_usage">Доступ: статистика использования</string>
@@ -59,12 +60,12 @@
     <string name="dbg_times">Проверка: %1$d мс  ·  переключение: %2$d мс</string>
     <string name="dbg_fast">Быстрый голос: %1$s</string>
     <string name="dbg_fast_load">включён, нагрузка %1$d%%</string>
-    <string name="dbg_fast_slow">отключён, ТВ не успевает</string>
-    <string name="dbg_lag">Опоздание звука: %1$s мс (тракт ТВ: %2$s мс)</string>
+    <string name="dbg_fast_slow">отключён, устройство не успевает</string>
+    <string name="dbg_lag">Опоздание звука: %1$s мс (звуковой тракт: %2$s мс)</string>
     <string name="denied">Без разрешения на запись звука приложение не услышит музыку</string>
     <string name="denied_settings">Разрешите «Микрофон» в настройках приложения: без этого музыку не распознать</string>
-    <string name="note_visualizer">Не удаётся послушать звук ТВ: %1$s</string>
-    <string name="note_no_signal">ТВ играет звук, но приложение его не слышит. Вероятно, он уходит на ресивер в Dolby или DTS: выберите в настройках звука ТВ формат PCM или «Стерео».</string>
+    <string name="note_visualizer">Не удаётся послушать звук устройства: %1$s</string>
+    <string name="note_no_signal">Звук играет, но приложение его не слышит. Вероятно, он уходит на ресивер в Dolby или DTS: выберите в настройках звука устройства PCM или «Стерео».</string>
     <string name="note_cut_old">Вырезание работает с Android 10. Пока музыка заглушается.</string>
     <string name="note_cut_dump">Для вырезания один раз выполните на компьютере:\nadb shell pm grant tv.nomusic android.permission.DUMP\nПока музыка заглушается.</string>
     <string name="note_cut_consent">Нет согласия на захват звука. Пока музыка заглушается.</string>

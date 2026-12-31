@@ -18,8 +18,8 @@ android {
         applicationId = "tv.nomusic"
         minSdk = 28 // DynamicsProcessing появился в Android 9
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.3"
+        versionCode = 6
+        versionName = "1.4"
     }
     signingConfigs {
         if (signing.isNotEmpty()) create("release") {

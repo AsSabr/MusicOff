@@ -17,12 +17,12 @@ class LogicTest {
         assertEquals(Verdict.MIXED, d.update(0.7f, 0.1f, 0f, false, 200)) // речь была только что
         assertEquals(Verdict.MUSIC, d.update(0.7f, 0.0f, 0f, false, 400)) // но быстро забывается
         assertEquals(Verdict.MUSIC, d.update(0.7f, 0.2f, 0f, false, 600)) // хвост прежней речи в окне
-        assertEquals(Verdict.MIXED, d.update(0.7f, 0.2f, 0f, false, 1400)) // заговорили под музыку
-        assertEquals(Verdict.MIXED, d.update(0.7f, 0.0f, 0f, false, 1800)) // пауза между фразами
-        assertEquals(Verdict.MUSIC, d.update(0.7f, 0.0f, 0f, false, 2250))
-        assertEquals(Verdict.MUSIC, d.update(0.3f, 0.0f, 0f, false, 2500)) // гистерезис
-        assertEquals(Verdict.MUSIC, d.update(0.0f, 0.0f, 0f, false, 2800))
-        assertEquals(Verdict.CLEAN, d.update(0.0f, 0.0f, 0f, false, 3000))
+        assertEquals(Verdict.MIXED, d.update(0.7f, 0.2f, 0f, false, 3000)) // прежний разговор давно окончен, новая фраза
+        assertEquals(Verdict.MIXED, d.update(0.7f, 0.0f, 0f, false, 3400)) // после отдельной фразы ждём недолго
+        assertEquals(Verdict.MUSIC, d.update(0.7f, 0.0f, 0f, false, 3850))
+        assertEquals(Verdict.MUSIC, d.update(0.3f, 0.0f, 0f, false, 4100)) // гистерезис
+        assertEquals(Verdict.MUSIC, d.update(0.0f, 0.0f, 0f, false, 4400))
+        assertEquals(Verdict.CLEAN, d.update(0.0f, 0.0f, 0f, false, 4600))
     }
 
     @Test fun `одиночный сомнительный всплеск не трогает звук`() {
@@ -69,8 +69,21 @@ class LogicTest {
         assertEquals(Verdict.CLEAN, f.d.updateVoice(0.9f, 0f, 0)) // музыки нет: решать нечего
         assertEquals(Verdict.MUSIC, f.play(2000, voice = 0.04f)) // столько бывает и в чистой музыке
         assertEquals(Verdict.MIXED, f.play(50, voice = 0.6f))
-        assertEquals(Verdict.MIXED, f.play(3000, voice = 0.6f))
         assertEquals(Verdict.MIXED, f.play(700)) // пауза между словами
+        assertEquals(Verdict.MUSIC, f.play(250))
+    }
+
+    @Test fun `в разговоре пауза между фразами может быть длиннее`() {
+        val f = Film()
+        f.play(2000)
+        f.play(1200, voice = 0.6f)
+        assertEquals(Verdict.MIXED, f.play(1400))
+        assertEquals(Verdict.MIXED, f.play(50, voice = 0.6f)) // следующая фраза того же разговора
+        assertEquals(Verdict.MIXED, f.play(1400))
+        assertEquals(Verdict.MUSIC, f.play(250))
+        f.play(3000) // разговор окончен: отдельное слово держит звук недолго
+        f.play(50, voice = 0.6f)
+        assertEquals(Verdict.MIXED, f.play(700))
         assertEquals(Verdict.MUSIC, f.play(250))
     }
 

@@ -68,7 +68,12 @@ class MainActivity : GuardActivity() {
         addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(ImageView(context).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(Ui.dp(context, 48), Ui.dp(context, 48)))
-            addView(Ui.text(context, getString(R.string.app_name), 27f, bold = true).apply { setPadding(Ui.dp(context, 14), 0, Ui.dp(context, 14), 0) })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(Ui.dp(context, 14), 0, Ui.dp(context, 14), 0)
+                addView(Ui.text(context, getString(R.string.app_name), 27f, bold = true))
+                addView(Ui.text(context, getString(R.string.version, appVersion(context)), 13f, Ui.DIM))
+            })
         })
         status = Ui.text(context, "", 21f, bold = true).also { addView(it, top(18)) }
         detail = Ui.text(context, "", 14f, Ui.DIM).also { addView(it, top(4)) }

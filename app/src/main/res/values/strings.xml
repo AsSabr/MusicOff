@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">MusicOff</string>
+    <string name="version">Version %1$s</string>
     <string name="notification_text">Listening to the sound and removing music</string>
     <string name="turn_on">Turn on</string>
     <string name="turn_off">Turn off</string>
@@ -28,21 +29,21 @@
     <string name="mixed">When people talk over music</string>
     <string name="fast_voice">How the voice comes back</string>
     <string name="fast_voice_on">Fast: from the first word</string>
-    <string name="fast_voice_off">Careful: about half a second later</string>
+    <string name="fast_voice_off">Careful: mutes songs with words better, but often misses speech over loud music</string>
     <string name="apps">Apps</string>
     <string name="apps_all">Watching all of them</string>
     <string name="apps_excluded">Left alone: %1$d</string>
-    <string name="apps_hint">Press OK to turn watching on or off for an app.</string>
-    <string name="apps_hint_access">For exclusions to work, allow usage access on the main screen.</string>
+    <string name="apps_hint">Choose an app to turn watching on or off.</string>
+    <string name="apps_hint_access">For exclusions to work, allow “Access: usage statistics” on the main screen.</string>
     <string name="app_watch">Remove music</string>
     <string name="app_skip">Leave the sound alone</string>
     <string name="app_media">"  ·  media"</string>
     <string name="icon">Icon in the corner while the app is on</string>
     <string name="badge">On-screen message when music is removed</string>
     <string name="debug">Debug window over other apps</string>
-    <string name="autostart">Start when the TV turns on</string>
-    <string name="autostart_blocked">Needs “Display over other apps” access</string>
-    <string name="autostart_forbidden">On, but the TV did not let the app start. On TCL allow it in Safety Guard, or run on a computer: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart">Start when the device turns on</string>
+    <string name="autostart_blocked">Needs “Access: display over other apps”</string>
+    <string name="autostart_forbidden">On, but the device did not let the app start. Allow autostart in the device settings (on TCL, in the Safety Guard app) or run on a computer: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">Access: display over other apps</string>
     <string name="access_overlay_why">Needed for the icon, messages and autostart</string>
     <string name="access_usage">Access: usage statistics</string>
@@ -60,12 +61,12 @@
     <string name="dbg_times">Check: %1$d ms  ·  switch: %2$d ms</string>
     <string name="dbg_fast">Fast voice: %1$s</string>
     <string name="dbg_fast_load">on, load %1$d%%</string>
-    <string name="dbg_fast_slow">off, this TV is too slow</string>
-    <string name="dbg_lag">Sound is heard %1$s ms late (TV path: %2$s ms)</string>
+    <string name="dbg_fast_slow">off, this device is too slow</string>
+    <string name="dbg_lag">Sound is heard %1$s ms late (audio path: %2$s ms)</string>
     <string name="denied">Without permission to record audio the app cannot hear music</string>
     <string name="denied_settings">Allow “Microphone” in the app settings: music cannot be recognized without it</string>
-    <string name="note_visualizer">Cannot listen to the TV sound: %1$s</string>
-    <string name="note_no_signal">The TV is playing sound, but the app cannot hear it. It is probably sent to a receiver as Dolby or DTS: choose PCM or Stereo in the TV sound settings.</string>
+    <string name="note_visualizer">Cannot listen to the device sound: %1$s</string>
+    <string name="note_no_signal">Sound is playing, but the app cannot hear it. It is probably sent to a receiver as Dolby or DTS: choose PCM or Stereo in the device sound settings.</string>
     <string name="note_cut_old">Removing music needs Android 10 or later. For now music is muted.</string>
     <string name="note_cut_dump">To remove music, run this once on a computer:\nadb shell pm grant tv.nomusic android.permission.DUMP\nFor now music is muted.</string>
     <string name="note_cut_consent">No consent to capture sound. For now music is muted.</string>

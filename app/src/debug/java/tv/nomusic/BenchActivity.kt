@@ -12,6 +12,8 @@ import kotlin.concurrent.thread
 /**
  * am start -n tv.nomusic/.BenchActivity --es file trans.wav
  * Каждые 50 мс звука оценивает его целым окном и короткими хвостами; результат в files/<имя>.csv.
+ * С ключом --ez all true вместо этого пишет все классы модели в files/<имя>.all: по байту на класс, подряд
+ * для обычного звука целым окном, для голоса целым окном и для голоса полуокном; сам голос пишет в files/<имя>.voice.
  */
 class BenchActivity : Activity() {
     override fun onCreate(state: Bundle?) {
@@ -22,6 +24,7 @@ class BenchActivity : Activity() {
             val x = read16k(File(filesDir, name))
             val ends = (Classifier.WINDOW..x.size step STEP).toList()
             val voice = extract(x)
+            if (intent.getBooleanExtra("all", false)) return@thread everything(name, x, voice, ends)
             val some = FloatArray(x.size) { voice[it] + 0.2f * x[it] }
             // Обычный звук, выделенный голос и выделенный голос с каплей исходного; целым окном и короткими хвостами.
             val sets = listOf("x" to x, "v" to voice, "w" to some).flatMap { (n, y) -> TAILS.map { Triple("$n$it", y, it) } }
@@ -35,6 +38,28 @@ class BenchActivity : Activity() {
             Log.i("NoMusicBench", "DONE $name ${(System.nanoTime() - started) / 1_000_000} ms")
             runOnUiThread { finish() }
         }
+    }
+
+    private fun everything(name: String, x: FloatArray, voice: FloatArray, ends: List<Int>) {
+        val parts = listOf(x to 1, voice to 1, voice to 2).map { (y, k) ->
+            val out = java.io.ByteArrayOutputStream()
+            out to thread {
+                Classifier(this).use { cls ->
+                    for (end in ends) {
+                        cls.classify(y.copyOfRange(end - Classifier.WINDOW / k, end))
+                        for (v in cls.all) out.write((v * 255).toInt())
+                    }
+                }
+            }
+        }
+        parts.forEach { it.second.join() }
+        File(filesDir, "$name.all").outputStream().use { f -> parts.forEach { it.first.writeTo(f) } }
+        File(filesDir, "$name.hops").printWriter().use { w -> hops.forEach { w.println("%.1f %.1f".format(Locale.US, it.first, it.second)) } }
+        val pcm = ByteBuffer.allocate(voice.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+        for (v in voice) pcm.putShort((v * 32767).toInt().coerceIn(-32768, 32767).toShort())
+        File(filesDir, "$name.voice").writeBytes(pcm.array())
+        Log.i("NoMusicBench", "DONE $name")
+        runOnUiThread { finish() }
     }
 
     /** Последняя 1/[k] окна, повторённая [k] раз. */

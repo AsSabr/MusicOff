@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="version">الإصدار %1$s</string>
     <string name="notification_text">يستمع إلى الصوت ويزيل الموسيقى</string>
     <string name="turn_on">تشغيل</string>
     <string name="turn_off">إيقاف</string>
@@ -27,21 +28,21 @@
     <string name="mixed">عند الكلام فوق الموسيقى</string>
     <string name="fast_voice">عودة صوت المتحدث</string>
     <string name="fast_voice_on">سريعة: من أول كلمة</string>
-    <string name="fast_voice_off">حذرة: بعد نحو نصف ثانية</string>
+    <string name="fast_voice_off">حذرة: تكتم الأغاني ذات الكلمات بشكل أفضل، لكنها كثيرًا ما تفوّت الكلام مع الموسيقى العالية</string>
     <string name="apps">التطبيقات</string>
     <string name="apps_all">يراقب الجميع</string>
     <string name="apps_excluded">المستثناة: %1$d</string>
-    <string name="apps_hint">اضغط OK لتشغيل مراقبة التطبيق أو إيقافها.</string>
-    <string name="apps_hint_access">لكي تعمل الاستثناءات، اسمح بالوصول إلى بيانات الاستخدام من الشاشة الرئيسية.</string>
+    <string name="apps_hint">اختر تطبيقًا لتشغيل مراقبته أو إيقافها.</string>
+    <string name="apps_hint_access">لكي تعمل الاستثناءات، اسمح بـ«إذن: إحصاءات الاستخدام» من الشاشة الرئيسية.</string>
     <string name="app_watch">إزالة الموسيقى</string>
     <string name="app_skip">عدم المساس بالصوت</string>
     <string name="app_media">"  ·  وسائط"</string>
     <string name="icon">أيقونة في الزاوية أثناء عمل التطبيق</string>
     <string name="badge">رسالة على الشاشة عند إزالة الموسيقى</string>
     <string name="debug">نافذة التشخيص فوق التطبيقات</string>
-    <string name="autostart">التشغيل عند تشغيل التلفاز</string>
-    <string name="autostart_blocked">يتطلب إذن «الظهور فوق التطبيقات الأخرى»</string>
-    <string name="autostart_forbidden">مفعّل، لكن التلفاز لم يسمح للتطبيق بالبدء. في أجهزة TCL اسمح بذلك من Safety Guard، أو نفّذ على الكمبيوتر: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart">التشغيل عند تشغيل الجهاز</string>
+    <string name="autostart_blocked">يتطلب «إذن: الظهور فوق التطبيقات الأخرى»</string>
+    <string name="autostart_forbidden">مفعّل، لكن الجهاز لم يسمح للتطبيق بالبدء. اسمح بالتشغيل التلقائي من إعدادات الجهاز (في أجهزة TCL من تطبيق Safety Guard) أو نفّذ على الكمبيوتر: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">إذن: الظهور فوق التطبيقات الأخرى</string>
     <string name="access_overlay_why">مطلوب للأيقونة والرسائل والتشغيل التلقائي</string>
     <string name="access_usage">إذن: إحصاءات الاستخدام</string>
@@ -59,12 +60,12 @@
     <string name="dbg_times">الفحص: %1$d  ·  التبديل: %2$d مللي ثانية</string>
     <string name="dbg_fast">الصوت السريع: %1$s</string>
     <string name="dbg_fast_load">مفعّل، الحمل %1$d%%</string>
-    <string name="dbg_fast_slow">متوقف، التلفاز بطيء</string>
-    <string name="dbg_lag">تأخر الصوت: %1$s مللي ثانية (مسار التلفاز: %2$s)</string>
+    <string name="dbg_fast_slow">متوقف، الجهاز بطيء</string>
+    <string name="dbg_lag">تأخر الصوت: %1$s مللي ثانية (مسار الصوت: %2$s)</string>
     <string name="denied">من دون إذن تسجيل الصوت لا يستطيع التطبيق سماع الموسيقى</string>
     <string name="denied_settings">اسمح بـ«الميكروفون» في إعدادات التطبيق: لا يمكن التعرف على الموسيقى من دونه</string>
-    <string name="note_visualizer">تعذّر الاستماع إلى صوت التلفاز: %1$s</string>
-    <string name="note_no_signal">التلفاز يشغّل صوتًا لكن التطبيق لا يسمعه. غالبًا يُرسَل الصوت إلى جهاز استقبال بصيغة Dolby أو DTS: اختر PCM أو «ستيريو» في إعدادات صوت التلفاز.</string>
+    <string name="note_visualizer">تعذّر الاستماع إلى صوت الجهاز: %1$s</string>
+    <string name="note_no_signal">هناك صوت يعمل لكن التطبيق لا يسمعه. غالبًا يُرسَل الصوت إلى جهاز استقبال بصيغة Dolby أو DTS: اختر PCM أو «ستيريو» في إعدادات صوت الجهاز.</string>
     <string name="note_cut_old">تعمل إزالة الموسيقى على Android 10 والأحدث. حاليًا يتم كتم الموسيقى.</string>
     <string name="note_cut_dump">لإزالة الموسيقى نفّذ هذا الأمر مرة واحدة على الكمبيوتر:\nadb shell pm grant tv.nomusic android.permission.DUMP\nحاليًا يتم كتم الموسيقى.</string>
     <string name="note_cut_consent">لا توجد موافقة على التقاط الصوت. حاليًا يتم كتم الموسيقى.</string>

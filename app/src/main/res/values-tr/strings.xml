@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="version">Sürüm %1$s</string>
     <string name="notification_text">Sesi dinliyor ve müziği kaldırıyor</string>
     <string name="turn_on">Aç</string>
     <string name="turn_off">Kapat</string>
@@ -27,21 +28,21 @@
     <string name="mixed">Müzik üzerinde konuşulduğunda</string>
     <string name="fast_voice">Sesin geri gelmesi</string>
     <string name="fast_voice_on">Hızlı: ilk kelimeden itibaren</string>
-    <string name="fast_voice_off">Temkinli: yaklaşık yarım saniye sonra</string>
+    <string name="fast_voice_off">Temkinli: sözlü şarkıları daha iyi susturur, ama yüksek müzikteki konuşmayı sık sık kaçırır</string>
     <string name="apps">Uygulamalar</string>
     <string name="apps_all">Hepsi izleniyor</string>
     <string name="apps_excluded">Dokunulmayan: %1$d</string>
-    <string name="apps_hint">Bir uygulamanın izlenmesini açmak veya kapatmak için OK tuşuna basın.</string>
-    <string name="apps_hint_access">İstisnaların çalışması için ana ekrandan kullanım erişimine izin verin.</string>
+    <string name="apps_hint">İzlemeyi açmak veya kapatmak için bir uygulama seçin.</string>
+    <string name="apps_hint_access">İstisnaların çalışması için ana ekranda “Erişim: kullanım istatistikleri” iznini verin.</string>
     <string name="app_watch">Müziği kaldır</string>
     <string name="app_skip">Sese dokunma</string>
     <string name="app_media">"  ·  medya"</string>
     <string name="icon">Uygulama açıkken köşede simge</string>
     <string name="badge">Müzik kaldırıldığında ekranda bildirim</string>
     <string name="debug">Uygulamaların üzerinde hata ayıklama penceresi</string>
-    <string name="autostart">TV açıldığında başlat</string>
-    <string name="autostart_blocked">“Diğer uygulamaların üzerinde göster” izni gerekli</string>
-    <string name="autostart_forbidden">Açık, ama TV uygulamanın başlamasına izin vermedi. TCL’de Safety Guard içinden izin verin ya da bilgisayarda çalıştırın: adb shell appops set tv.nomusic AUTO_START allow</string>
+    <string name="autostart">Cihaz açıldığında başlat</string>
+    <string name="autostart_blocked">“Erişim: diğer uygulamaların üzerinde göster” gerekli</string>
+    <string name="autostart_forbidden">Açık, ama cihaz uygulamanın başlamasına izin vermedi. Cihaz ayarlarından otomatik başlatmaya izin verin (TCL’de Safety Guard uygulamasında) ya da bilgisayarda çalıştırın: adb shell appops set tv.nomusic AUTO_START allow</string>
     <string name="access_overlay">Erişim: diğer uygulamaların üzerinde göster</string>
     <string name="access_overlay_why">Simge, bildirim ve otomatik başlatma için gerekli</string>
     <string name="access_usage">Erişim: kullanım istatistikleri</string>
@@ -59,12 +60,12 @@
     <string name="dbg_times">Kontrol: %1$d ms  ·  geçiş: %2$d ms</string>
     <string name="dbg_fast">Hızlı ses: %1$s</string>
     <string name="dbg_fast_load">açık, yük %%%1$d</string>
-    <string name="dbg_fast_slow">kapalı, TV yetişemiyor</string>
-    <string name="dbg_lag">Ses %1$s ms gecikmeyle duyuluyor (TV yolu: %2$s ms)</string>
+    <string name="dbg_fast_slow">kapalı, cihaz yetişemiyor</string>
+    <string name="dbg_lag">Ses %1$s ms gecikmeyle duyuluyor (ses yolu: %2$s ms)</string>
     <string name="denied">Ses kaydı izni olmadan uygulama müziği duyamaz</string>
     <string name="denied_settings">Uygulama ayarlarından “Mikrofon” iznini verin: bu izin olmadan müzik tanınamaz</string>
-    <string name="note_visualizer">TV sesi dinlenemiyor: %1$s</string>
-    <string name="note_no_signal">TV ses çalıyor ama uygulama duyamıyor. Ses büyük olasılıkla Dolby veya DTS olarak alıcıya gidiyor: TV ses ayarlarında PCM veya Stereo seçin.</string>
+    <string name="note_visualizer">Cihazın sesi dinlenemiyor: %1$s</string>
+    <string name="note_no_signal">Ses çalıyor ama uygulama duyamıyor. Ses büyük olasılıkla Dolby veya DTS olarak alıcıya gidiyor: cihazın ses ayarlarında PCM veya Stereo seçin.</string>
     <string name="note_cut_old">Müzik çıkarma Android 10 ve üzerinde çalışır. Şimdilik müzik susturuluyor.</string>
     <string name="note_cut_dump">Müziği çıkarmak için bilgisayarda bir kez çalıştırın:\nadb shell pm grant tv.nomusic android.permission.DUMP\nŞimdilik müzik susturuluyor.</string>
     <string name="note_cut_consent">Ses yakalama onayı yok. Şimdilik müzik susturuluyor.</string>

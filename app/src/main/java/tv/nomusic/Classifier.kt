@@ -17,6 +17,8 @@ class Classifier(context: Context) : AutoCloseable {
     private val interpreter: Interpreter
     private val input = ByteBuffer.allocateDirect(WINDOW * 4).order(ByteOrder.nativeOrder())
     private val output = Array(1) { FloatArray(labels.size) }
+    /** Все оценки последней проверки, для опытов. */
+    internal val all: FloatArray get() = output[0]
 
     init {
         val bytes = context.assets.open("yamnet.tflite").use { it.readBytes() }

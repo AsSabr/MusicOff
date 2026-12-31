@@ -59,7 +59,7 @@ class GuardService : Service() {
         prefs = Prefs(this)
         overlay = Overlay(this)
         audio = getSystemService(AudioManager::class.java)
-        diagnostics = Diagnostics(packageManager.getPackageInfo(packageName, 0).versionName ?: "")
+        diagnostics = Diagnostics(appVersion(this))
         lang = prefs.lang
         ui = Lang.wrap(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(

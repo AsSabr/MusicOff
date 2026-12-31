@@ -34,7 +34,7 @@ App languages: English (default), Русский, Türkçe, العربية.
 
    ```
    adb connect TV_ADDRESS
-   adb install -r MusicOff-1.3.apk
+   adb install -r MusicOff-1.4.apk
    ```
 
    Если ТВ просит код сопряжения, сначала выполните `adb pair ADDRESS:PORT CODE`. Без компьютера: скопируйте APK на
@@ -83,9 +83,9 @@ adb shell pm grant tv.nomusic android.permission.DUMP
 adb shell appops set tv.nomusic PROJECT_MEDIA allow
 ```
 
-Вторая команда убирает запрос согласия на захват звука при каждом включении ТВ.
+Вторая команда убирает запрос согласия на захват звука при каждом включении устройства.
 
-The second command removes the sound capture prompt that would otherwise appear every time the TV is turned on.
+The second command removes the sound capture prompt that would otherwise appear every time the device is turned on.
 
 ## Что видно на экране / What you see on the screen
 
@@ -116,17 +116,23 @@ Each of them can be turned off with its own row in the settings.
   0.1 s (measured on an emulator), even when it is quieter than the music. Sometimes the app takes a note for a voice,
   and then music slips through: usually for a third of a second, rarely for almost a second.
 
-- Быстрый возврат голоса может принять пение за речь и на секунду пропустить песню. Если это мешает, выберите
-  «Возврат голоса» → «Осторожно».
+- Быстрый возврат голоса может принять пение за речь и пропустить куски песни со словами. Если это мешает, выберите
+  «Возврат голоса» → «Осторожно»: песни глушатся лучше, но речь за громкой музыкой часто теряется.
 
-  The fast voice return can mistake singing for speech and let a song through for a second. If this bothers you, choose
-  “How the voice comes back” → “Careful”.
+  The fast voice return can mistake singing for speech and let parts of a song with words through. If this bothers you,
+  choose “How the voice comes back” → “Careful”: songs are muted better, but speech over loud music is often lost.
 
-- Звук, который ТВ отдаёт на ресивер или саундбар в Dolby/DTS, не проходит через Android. Выберите в настройках звука
-  ТВ формат PCM или «Стерео».
+- В разговоре звук остаётся включённым ещё полторы секунды после последней фразы, чтобы он не дёргался в паузах.
+  Музыка в эти полторы секунды слышна.
 
-  Sound that the TV sends to a receiver or soundbar as Dolby/DTS does not pass through Android. Choose PCM or Stereo in
-  the TV sound settings.
+  In a conversation the sound stays on for one and a half seconds after the last phrase, so that it does not cut in and
+  out during pauses. Music can be heard during that time.
+
+- Звук, который устройство отдаёт на ресивер или саундбар в Dolby/DTS, не проходит через Android. Выберите в
+  настройках звука устройства формат PCM или «Стерео».
+
+  Sound that the device sends to a receiver or soundbar as Dolby/DTS does not pass through Android. Choose PCM or Stereo
+  in the device sound settings.
 
 - Под речью вырезание ослабляет музыку примерно на 8 дБ, а не убирает совсем, и добавляет около 0,3 с задержки звука.
 

@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
 
-/** Язык приложения выбирается в его настройках и не зависит от языка ТВ. */
+/** Язык приложения выбирается в его настройках и не зависит от языка устройства. */
 object Lang {
     val codes = listOf("en", "ru", "tr", "ar")
     val names = listOf("English", "Русский", "Türkçe", "العربية")
@@ -20,6 +20,8 @@ object Lang {
         return base.createConfigurationContext(cfg)
     }
 }
+
+fun appVersion(context: Context) = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
 
 /** Экран на выбранном языке. */
 abstract class LocalActivity : Activity() {
