@@ -44,7 +44,7 @@ gradle :app:testDebugUnitTest :app:assembleRelease
 
    ```
    N:\android-tools\sdk\platform-tools\adb.exe connect АДРЕС_ТВ
-   N:\android-tools\sdk\platform-tools\adb.exe install -r NoMusic-1.0.apk
+   N:\android-tools\sdk\platform-tools\adb.exe install -r NoMusic-1.0.1.apk
    ```
    Если ТВ просит код сопряжения, сначала `adb pair АДРЕС:ПОРТ КОД`.
    Без компьютера: скопировать APK на флешку и открыть файловым менеджером на ТВ.

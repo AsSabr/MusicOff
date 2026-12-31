@@ -71,9 +71,10 @@ class EffectMuter private constructor(private val dp: DynamicsProcessing) : Mute
 
 /**
  * Запасной вариант, если на ТВ нет DynamicsProcessing: уменьшает громкость до минимальной слышимой
- * ступени (не до нуля, иначе анализатор перестанет слышать звук).
+ * ступени (не до нуля, иначе анализатор перестанет слышать звук). Через [onQuiet] заранее предупреждает
+ * анализатор, что звук станет тихим.
  */
-class VolumeMuter(context: Context, private val prefs: Prefs) : Muter {
+class VolumeMuter(context: Context, private val prefs: Prefs, private val onQuiet: (Boolean) -> Unit) : Muter {
     private val am = context.getSystemService(AudioManager::class.java)
 
     init { restore() } // если в прошлый раз нас закрыли посреди музыки
@@ -84,6 +85,7 @@ class VolumeMuter(context: Context, private val prefs: Prefs) : Muter {
             val v = am.getStreamVolume(AudioManager.STREAM_MUSIC)
             if (v <= 1) return
             prefs.savedVolume = v
+            onQuiet(true)
             am.setStreamVolume(AudioManager.STREAM_MUSIC, 1, 0)
         } else restore()
     }
@@ -93,6 +95,7 @@ class VolumeMuter(context: Context, private val prefs: Prefs) : Muter {
         if (v < 0) return
         am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)
         prefs.savedVolume = -1
+        onQuiet(false)
     }
 
     override fun release() = restore()

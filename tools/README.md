@@ -8,7 +8,7 @@
 powershell -ExecutionPolicy Bypass -File tools/speech.ps1   # один раз: записи речи
 node tools/mk.js                                            # один раз: тестовая дорожка
 . /n/android-tools/env.sh; gradle.bat :app:assembleDebug :testplayer:assembleDebug
-bash tools/scn.sh mute                                      # или cut, volume; запускать по одному
+bash tools/scn.sh mute                                      # или cut, volume, volume-mid
 ```
 
 | Файл | Что делает |

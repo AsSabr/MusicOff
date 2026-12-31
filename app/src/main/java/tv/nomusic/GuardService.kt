@@ -180,7 +180,7 @@ class GuardService : Service() {
     /** Файл force_volume в папке приложения включает запасной способ: нужен только для проверки. */
     private fun openMuter(): Muter {
         val forced = java.io.File(filesDir, "force_volume").exists()
-        return (if (forced) null else EffectMuter.open()) ?: VolumeMuter(this, prefs)
+        return (if (forced) null else EffectMuter.open()) ?: VolumeMuter(this, prefs) { source?.quiet = it }
     }
 
     @Volatile private var signalNote: String? = null

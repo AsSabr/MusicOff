@@ -5,6 +5,37 @@ import android.os.Process
 import android.util.Log
 
 /**
+ * Решает, когда просить Visualizer нормализовать звук: на малой громкости его 8 бит не хватает,
+ * и вместо тихой музыки он отдаёт одни нули.
+ */
+class AutoScale {
+    var normalized = false
+        private set
+    private var peak = VisualizerSource.SILENCE_DB
+    private var sinceMs = -1L
+
+    fun peak(db: Float) { peak = maxOf(peak, db) }
+
+    /** [quiet]: громкость убавили мы сами, ждать замера нельзя. Возвращает true, если режим сменился. */
+    fun update(quiet: Boolean, nowMs: Long): Boolean {
+        val was = normalized
+        if (sinceMs < 0) sinceMs = nowMs
+        if (quiet) {
+            normalized = true
+        } else if (nowMs - sinceMs <= WINDOW_MS) {
+            return false
+        } else if (peak > VisualizerSource.SILENCE_DB) {
+            normalized = peak < if (normalized) -16f else -22f
+        }
+        peak = VisualizerSource.SILENCE_DB
+        sinceMs = nowMs
+        return normalized != was
+    }
+
+    companion object { const val WINDOW_MS = 3000L }
+}
+
+/**
  * Слушает общий звук устройства через Visualizer на сессии 0. В цепочке эффектов Visualizer стоит
  * раньше DynamicsProcessing, поэтому слышит исходный звук, даже когда мы его заглушили.
  */
@@ -15,6 +46,8 @@ class VisualizerSource(private val ring: FloatRing) {
     /** Самый громкий уровень (RMS, дБ) за последнюю секунду, чтобы паузы в речи не считались тишиной. */
     @Volatile var levelDb = SILENCE_DB
         private set
+    /** Громкость убавлена нами: сразу переходим на приём тихого звука, иначе он покажется тишиной. */
+    @Volatile var quiet = false
     @Volatile var error: String? = null
         private set
     @Volatile var gaps = 0
@@ -72,14 +105,16 @@ class VisualizerSource(private val ring: FloatRing) {
         var nextMeasure = 0L
         val recent = FloatArray(10) { SILENCE_DB }
         var recentPos = 0
-        var peakWindow = SILENCE_DB
-        var peakSince = System.nanoTime()
-        var normalized = false
+        val scale = AutoScale()
         Log.i(TAG, "capture=$size rate=$rate")
 
         var next = System.nanoTime()
         while (running) {
             val t = System.nanoTime()
+            if (scale.update(quiet, t / 1_000_000)) {
+                vis.scalingMode = if (scale.normalized) Visualizer.SCALING_MODE_NORMALIZED
+                else Visualizer.SCALING_MODE_AS_PLAYED
+            }
             val status = vis.getWaveForm(cur)
             check(status == Visualizer.SUCCESS) { "getWaveForm: $status" }
             val shift = if (prevT == 0L) size
@@ -99,18 +134,7 @@ class VisualizerSource(private val ring: FloatRing) {
                     recent[recentPos] = measure.mRms / 100f
                     recentPos = (recentPos + 1) % recent.size
                     levelDb = recent.max()
-                    peakWindow = maxOf(peakWindow, measure.mPeak / 100f)
-                }
-                if (t - peakSince > 3_000_000_000L) {
-                    // На малой громкости 8 бит не хватает: включаем нормализацию самого Visualizer.
-                    val want = if (normalized) peakWindow < -16f else peakWindow < -22f
-                    if (want != normalized && peakWindow > SILENCE_DB) {
-                        normalized = want
-                        vis.scalingMode = if (want) Visualizer.SCALING_MODE_NORMALIZED
-                        else Visualizer.SCALING_MODE_AS_PLAYED
-                    }
-                    peakWindow = SILENCE_DB
-                    peakSince = t
+                    scale.peak(measure.mPeak / 100f)
                 }
             }
             next = maxOf(next + periodNs, System.nanoTime() - periodNs)

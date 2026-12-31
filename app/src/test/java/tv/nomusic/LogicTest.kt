@@ -55,6 +55,22 @@ class LogicTest {
         assertEquals(Verdict.CLEAN, d.update(0f, 0f, 0f, true, 2100))
     }
 
+    @Test fun `убавленный нами звук сразу слушаем с нормализацией`() {
+        val s = AutoScale()
+        var t = 0L
+        fun run(ms: Int, db: Float, quiet: Boolean) = (0 until ms step 100).count { s.peak(db); t += 100; s.update(quiet, t) }
+        assertEquals(0, run(10_000, -10f, false)) // громкий звук
+        assertEquals(1, run(100, -10f, true)) // музыка: убавили громкость, переключились без ожидания
+        assertTrue(s.normalized)
+        assertEquals(0, run(1000, -10f, true)) // замер ещё помнит громкий звук
+        assertEquals(0, run(10_000, -70f, true))
+        assertEquals(0, run(2900, -10f, false)) // громкость вернули: обычная проверка раз в 3 с
+        assertEquals(1, run(1000, -10f, false))
+        assertEquals(0, run(6000, VisualizerSource.SILENCE_DB, false)) // тишина ничего не меняет
+        assertEquals(1, run(6400, -40f, false)) // громкость убавил сам зритель
+        assertTrue(s.normalized)
+    }
+
     @Test fun `классы звуков разнесены верно`() {
         val labels = File("src/main/assets/yamnet_labels.txt").readLines().filter { it.isNotBlank() }
         assertEquals(521, labels.size)
