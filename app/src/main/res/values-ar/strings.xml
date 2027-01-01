@@ -4,81 +4,115 @@
     <string name="notification_text">يستمع إلى الصوت ويزيل الموسيقى</string>
     <string name="turn_on">تشغيل</string>
     <string name="turn_off">إيقاف</string>
-    <string name="music">موسيقى</string>
-    <string name="speech">كلام</string>
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
-    <string name="granted">مسموح</string>
     <string name="language">اللغة</string>
     <string name="st_off">متوقف</string>
     <string name="st_idle">في انتظار الصوت</string>
     <string name="st_listening">يستمع: لا توجد موسيقى</string>
     <string name="st_muted">تم كتم الموسيقى</string>
+    <string name="st_lowered">تم خفض الموسيقى</string>
     <string name="st_filtered">كلام مع موسيقى: يُبقي على الصوت البشري</string>
     <string name="st_speech">كلام مع موسيقى: الصوت يعمل</string>
     <string name="st_cutting">يزيل الموسيقى ويُبقي الكلام</string>
     <string name="st_excluded">هذا التطبيق مستثنى</string>
-    <string name="now_app">الآن: %1$s</string>
-    <string name="infer">الفحص: %1$d مللي ثانية</string>
     <string name="privacy">تتم معالجة الصوت على هذا الجهاز فقط، ولا يُسجَّل ولا يُرسَل إلى أي مكان.</string>
-    <string name="mode">الوضع</string>
-    <string name="mode_mute">كتم الموسيقى</string>
-    <string name="mode_cut">إزالة الموسيقى من خلف الكلام (تجريبي)</string>
-    <string name="sensitivity">الحساسية</string>
-    <string name="mixed">عند الكلام فوق الموسيقى</string>
-    <string name="fast_voice">عودة صوت المتحدث</string>
-    <string name="fast_voice_on">سريعة: من أول كلمة</string>
-    <string name="fast_voice_off">حذرة: تكتم الأغاني ذات الكلمات بشكل أفضل، لكنها كثيرًا ما تفوّت الكلام مع الموسيقى العالية</string>
-    <string name="apps">التطبيقات</string>
-    <string name="apps_all">يراقب الجميع</string>
-    <string name="apps_excluded">المستثناة: %1$d</string>
-    <string name="apps_hint">اختر تطبيقًا لتشغيل مراقبته أو إيقافها.</string>
-    <string name="apps_hint_access">لكي تعمل الاستثناءات، اسمح بـ«إذن: إحصاءات الاستخدام» من الشاشة الرئيسية.</string>
+    <string name="apps_hint">اختر التطبيقات التي تريد إزالة الموسيقى فيها.</string>
     <string name="app_watch">إزالة الموسيقى</string>
     <string name="app_skip">عدم المساس بالصوت</string>
-    <string name="app_media">"  ·  وسائط"</string>
-    <string name="icon">أيقونة في الزاوية أثناء عمل التطبيق</string>
-    <string name="badge">رسالة على الشاشة عند إزالة الموسيقى</string>
-    <string name="debug">نافذة التشخيص فوق التطبيقات</string>
-    <string name="autostart">التشغيل عند تشغيل الجهاز</string>
-    <string name="autostart_blocked">لا يوجد إذن. اختر لمنح «إذن: الظهور فوق التطبيقات الأخرى»</string>
-    <string name="autostart_off">مفعّل، لكن MusicOff متوقف الآن، لذلك لن يبدأ تلقائيًا</string>
-    <string name="autostart_forbidden">مفعّل، لكن الجهاز لم يسمح للتطبيق بالبدء. اسمح بالتشغيل التلقائي من إعدادات الجهاز (في أجهزة TCL من تطبيق Safety Guard) أو نفّذ على الكمبيوتر:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
-    <string name="access_overlay">إذن: الظهور فوق التطبيقات الأخرى</string>
-    <string name="access_overlay_why">مطلوب للأيقونة والرسائل والتشغيل التلقائي</string>
-    <string name="access_usage">إذن: إحصاءات الاستخدام</string>
-    <string name="access_usage_why">مطلوب لاستثناء التطبيقات المختارة</string>
+    <string name="apps_on">المختارة</string>
+    <string name="apps_off">الأخرى</string>
+    <string name="apps_more">عرض الكل</string>
+    <string name="app_cast">البث من الهاتف</string>
+    <string name="ask_title">هل تريد إزالة الموسيقى في %1$s؟</string>
+    <string name="ask_text">يمكنك تغيير ذلك لاحقًا في MusicOff من «التطبيقات».</string>
     <string name="overlay_hello">يعمل MusicOff الآن. لإيقافه افتح التطبيق</string>
     <string name="overlay_muted">تم كتم الموسيقى</string>
     <string name="overlay_filtered">تم خفض الموسيقى</string>
     <string name="overlay_cutting">تجري إزالة الموسيقى</string>
-    <string name="dbg_title">MusicOff %1$s · تشخيص</string>
-    <string name="dbg_hears">يسمع: %1$s</string>
-    <string name="dbg_level">المستوى: %1$d ديسيبل</string>
-    <string name="dbg_by_effect">الكتم بمؤثر صوتي</string>
-    <string name="dbg_by_volume">الكتم بمستوى الصوت (احتياطي)</string>
-    <string name="dbg_by_cut">إزالة الموسيقى</string>
-    <string name="dbg_times">الفحص: %1$d  ·  التبديل: %2$d مللي ثانية</string>
-    <string name="dbg_fast">الصوت السريع: %1$s</string>
-    <string name="dbg_fast_load">مفعّل، الحمل %1$d%%</string>
-    <string name="dbg_fast_slow">متوقف، الجهاز بطيء</string>
-    <string name="dbg_lag">تأخر الصوت: %1$s مللي ثانية (مسار الصوت: %2$s)</string>
     <string name="denied">من دون إذن تسجيل الصوت لا يستطيع التطبيق سماع الموسيقى</string>
     <string name="denied_settings">اسمح بـ«الميكروفون» في إعدادات التطبيق: لا يمكن التعرف على الموسيقى من دونه</string>
-    <string name="note_no_overlay">لا يوجد إذن «الظهور فوق التطبيقات الأخرى»، لذلك لا تعمل الأيقونة والرسائل ونافذة التشخيص والتشغيل التلقائي. إذا كنت قد منحته من قبل فلم يحفظه الجهاز في الوقت المناسب: امنحه مرة أخرى ثم أعد تشغيل الجهاز من إعداداته.</string>
     <string name="note_visualizer">تعذّر الاستماع إلى صوت الجهاز: %1$s</string>
     <string name="note_no_signal">هناك صوت يعمل لكن التطبيق لا يسمعه. غالبًا يُرسَل الصوت إلى جهاز استقبال بصيغة Dolby أو DTS: اختر PCM أو «ستيريو» في إعدادات صوت الجهاز.</string>
     <string name="note_cut_old">تعمل إزالة الموسيقى على Android 10 والأحدث. حاليًا يتم كتم الموسيقى.</string>
     <string name="note_cut_dump">لإزالة الموسيقى نفّذ هذا الأمر مرة واحدة على الكمبيوتر:\nadb shell pm grant tv.nomusic android.permission.DUMP\nحاليًا يتم كتم الموسيقى.</string>
     <string name="note_cut_consent">لا توجد موافقة على التقاط الصوت. حاليًا يتم كتم الموسيقى.</string>
+    <string name="granted">مسموح</string>
+    <string name="needed">لا يوجد إذن</string>
+    <string name="sec_sound">الموسيقى والأصوات</string>
+    <string name="sec_screen">على الشاشة</string>
+    <string name="sec_device">الجهاز</string>
+    <string name="turn_on_about">يستمع إلى صوت التلفاز ويزيل الموسيقى منه.</string>
+    <string name="turn_off_about">MusicOff يعمل. أوقفه لتسمع كل شيء كما كان.</string>
+    <string name="language_about">لغة القائمة والرسائل.</string>
+    <string name="mode">الوضع</string>
+    <string name="mode_mute">كتم</string>
+    <string name="mode_cut">إزالة</string>
+    <string name="mode_about">كيفية التخلص من الموسيقى.</string>
+    <string name="mode_mute_about">أثناء الموسيقى يُكتم كل الصوت. يناسب أي جهاز.</string>
+    <string name="mode_cut_about">تُزال الموسيقى فقط ويبقى الكلام. تجريبي: قد لا يواكبه جهاز بطيء.</string>
+    <string name="music_level">مستوى الموسيقى</string>
+    <string name="music_level_off">بدون موسيقى</string>
+    <string name="music_level_percent">%1$d%%</string>
+    <string name="music_level_about">مدى سماع الموسيقى عند اكتشافها.</string>
+    <string name="music_level_mute_about">في وضع «كتم» ينطبق ذلك أيضًا على كل ما يُسمع مع الموسيقى.</string>
+    <string name="others">الأصوات الأخرى</string>
+    <string name="others_keep">إبقاء</string>
+    <string name="others_drop">إزالة</string>
+    <string name="others_about">الضربات والخطوات وحوافر الخيل والرعد والحيوانات أثناء الموسيقى.</string>
+    <string name="others_keep_about">قد يُسمع معها أحيانًا قليل من الموسيقى.</string>
+    <string name="others_drop_about">تختفي مع الموسيقى.</string>
+    <string name="others_cut_only">يعمل في وضع «إزالة» فقط.</string>
+    <string name="sensitivity">الحساسية</string>
+    <string name="sensitivity_about">مدى سهولة اعتبار الصوت موسيقى.</string>
+    <string name="mixed">كلام مع موسيقى</string>
+    <string name="mixed_about">ما يحدث عند الكلام فوق الموسيقى إذا تعذّرت إزالتها وحدها.</string>
+    <string name="fast_voice">عودة الصوت</string>
+    <string name="fast_voice_on">سريعة</string>
+    <string name="fast_voice_off">حذرة</string>
+    <string name="fast_voice_about">كيف يعود الصوت عندما يبدأ أحد بالكلام.</string>
+    <string name="fast_voice_on_about">من أول كلمة.</string>
+    <string name="fast_voice_off_about">تكتم الأغاني ذات الكلمات بشكل أفضل، لكنها كثيرًا ما تفوّت الكلام مع الموسيقى العالية.</string>
+    <string name="apps">التطبيقات</string>
+    <string name="apps_chosen">المختارة: %1$d</string>
+    <string name="apps_about">تُزال الموسيقى في التطبيقات المختارة فقط. سيسألك MusicOff عن أي تطبيق فيديو جديد عند فتحه أول مرة.</string>
+    <string name="apps_hint_access">لكي يعمل الاختيار، اسمح بـ«إذن الاستخدام» من الشاشة الرئيسية.</string>
+    <string name="icon">الأيقونة</string>
+    <string name="icon_about">أيقونة صغيرة في الزاوية فوق التطبيقات الأخرى أثناء عمل MusicOff.</string>
+    <string name="badge">الرسالة</string>
+    <string name="badge_about">رسالة قصيرة في الزاوية أثناء إزالة الموسيقى.</string>
+    <string name="autostart">التشغيل التلقائي</string>
+    <string name="autostart_about">يبدأ MusicOff مع تشغيل الجهاز.</string>
+    <string name="autostart_wait">في الانتظار</string>
+    <string name="autostart_blocked">لا يوجد إذن</string>
+    <string name="autostart_blocked_about">يحتاج التشغيل التلقائي إلى إذن «فوق التطبيقات». اضغط OK لمنحه.</string>
+    <string name="autostart_off_about">MusicOff متوقف الآن، لذلك لن يبدأ تلقائيًا. شغّله مرة واحدة.</string>
+    <string name="autostart_forbidden">محظور</string>
+    <string name="autostart_forbidden_about">لم يسمح الجهاز للتطبيق بالبدء. اسمح بالتشغيل التلقائي من إعدادات الجهاز (في أجهزة TCL من تطبيق Safety Guard) أو نفّذ على الكمبيوتر:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
+    <string name="screen_blocked_about">يحتاج إلى إذن «فوق التطبيقات». اضغط OK لمنحه.</string>
+    <string name="access_overlay">فوق التطبيقات</string>
+    <string name="access_overlay_about">إذن للأيقونة والرسائل والتشغيل التلقائي.</string>
+    <string name="access_usage">إذن الاستخدام</string>
+    <string name="access_usage_about">يوضح أي تطبيق مفتوح. مطلوب لإزالة الموسيقى في التطبيقات المختارة فقط.</string>
+    <string name="note_no_overlay">لا يوجد إذن «فوق التطبيقات»، لذلك لا تعمل الأيقونة والرسائل والتشغيل التلقائي. إذا كنت قد منحته من قبل فلم يحفظه الجهاز في الوقت المناسب: امنحه مرة أخرى ثم أعد تشغيل الجهاز من إعداداته.</string>
     <string-array name="sensitivity">
-        <item>منخفضة: الموسيقى الواضحة فقط</item>
+        <item>منخفضة</item>
         <item>متوسطة</item>
-        <item>عالية: حتى الموسيقى الخافتة</item>
+        <item>عالية</item>
+    </string-array>
+    <string-array name="sensitivity_about_each">
+        <item>تُزال الموسيقى الواضحة فقط.</item>
+        <item>مناسبة لمعظم الفيديوهات.</item>
+        <item>تُزال حتى الموسيقى الخافتة، لكن أصواتًا أخرى قد تُعتبر موسيقى أكثر.</item>
     </string-array>
     <string-array name="mixed">
-        <item>عدم المساس بالصوت</item>
-        <item>إبقاء نطاق الصوت البشري وحذف الجهير والصنوج</item>
-        <item>كتمها مع الكلام</item>
+        <item>عدم المساس</item>
+        <item>الصوت البشري فقط</item>
+        <item>كتم</item>
+    </string-array>
+    <string-array name="mixed_about_each">
+        <item>يعمل الصوت كما هو مع الموسيقى.</item>
+        <item>يبقى نطاق الصوت البشري ويُحذف الجهير والصنوج.</item>
+        <item>يُكتم الكلام مع الموسيقى.</item>
     </string-array>
 </resources>

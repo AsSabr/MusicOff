@@ -6,6 +6,8 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
+import kotlin.math.log10
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -242,4 +244,196 @@ fun rms(x: FloatArray): Float {
     var s = 0.0
     for (v in x) s += v * v
     return sqrt(s / x.size).toFloat()
+}
+
+/** Громкие всплески плавно прижимает к единице, остальное не трогает. */
+fun softLimit(x: Float): Float {
+    val a = kotlin.math.abs(x)
+    if (a <= LIMIT_FROM) return x
+    return kotlin.math.sign(x) * (LIMIT_FROM + (1 - LIMIT_FROM) * kotlin.math.tanh((a - LIMIT_FROM) / (1 - LIMIT_FROM)))
+}
+
+private const val LIMIT_FROM = 0.6f
+
+/**
+ * Громкость отделённого голоса. Пока в нём слышен голос, подтягивает его к громкости исходного звука, но не больше чем
+ * в [max] раз: иначе с музыкой всё звучало бы тише, чем без неё. Когда голоса почти нет, остаётся только след музыки,
+ * и его прижимает. Решает по тому же кадру, который сейчас играет, поэтому начало слова не теряется.
+ */
+class Leveler(private val max: Float) {
+    private var all = 0.0
+    private var voice = 0.0
+    private var fastAll = 0.0
+    private var fastVoice = 0.0
+    private var share = -40.0
+    private var near = 0f
+
+    /** [speech]: рядом слышна речь. Без неё голосом часто оказываются инструменты, и усиливать их нельзя. */
+    fun gain(allPower: Double, voicePower: Double, speech: Boolean): Float {
+        fastAll += (allPower - fastAll) * 0.5
+        fastVoice += (voicePower - fastVoice) * 0.5
+        val now = shareDb(fastVoice, fastAll)
+        // Вверх идём и по одному кадру: слабые первые звуки слова иначе прижало бы вместе с музыкой.
+        share = maxOf(now, shareDb(voicePower, allPower), share - FALL_DB)
+        if (now > SURE_DB || voice == 0.0) {
+            all += (allPower - all) * SPEED
+            voice += (voicePower - voice) * SPEED
+        }
+        near += if (speech) (1 - near) * NEAR_UP else -near * NEAR_DOWN
+        val loud = (if (voice <= 0.0) max else sqrt(all / voice).toFloat().coerceIn(1f, max)).pow(near)
+        val open = ((share - TRACE_DB) / (VOICE_DB - TRACE_DB)).coerceIn(0.0, 1.0)
+        return loud * 10.0.pow(FLOOR_DB * (1 - open) / 20).toFloat()
+    }
+
+    private fun shareDb(v: Double, a: Double) = 10 * log10((v + 1e-12) / (a + 1e-12))
+
+    private companion object {
+        const val SPEED = 0.03 // около половины секунды
+        const val FALL_DB = 0.5 // за кадр в 16 мс
+        const val NEAR_UP = 0.1f // усиление приходит примерно за 0,15 с
+        const val NEAR_DOWN = 0.03f // и уходит за полсекунды
+        /** Доля голоса во всём звуке: выше первой голос точно есть, ниже второй остался след музыки. */
+        const val VOICE_DB = -18.0
+        const val TRACE_DB = -24.0
+        /** По звуку с такой долей голоса подбираем громкость. */
+        const val SURE_DB = -16.0
+        const val FLOOR_DB = -15.0
+    }
+}
+
+/**
+ * Держит вырезание ещё немного после музыки. Под разговор музыку слышно то лучше, то хуже, и без этого звук прыгал бы
+ * между полным и одним голосом. Если музыка только что была, хватает и слабого признака, что она вернулась: речь при
+ * вырезании не теряется, поэтому ошибка здесь стоит недорого. Если музыка шла долго, пара секунд без неё скорее всего
+ * пауза между кусками, и держим дольше.
+ */
+class CutHold {
+    private var musicMs = Long.MIN_VALUE / 2
+    private var speechMs = Long.MIN_VALUE / 2
+    private var sureMs = Long.MIN_VALUE / 2
+    private var lastMs = 0L
+    private var heavyMs = 0f
+    private var pieceMs = 0f
+
+    fun music(verdict: Verdict, score: Float, silent: Boolean, nowMs: Long): Boolean {
+        val passed = (nowMs - lastMs).coerceIn(0, 500)
+        lastMs = nowMs
+        if (verdict != Verdict.CLEAN) {
+            // Сколько длится этот кусок музыки: после трёх секунд без неё считаем заново.
+            if (nowMs - sureMs > PIECE_MS) pieceMs = 0f
+            pieceMs += passed
+            sureMs = nowMs
+            heavyMs = minOf(heavyMs + passed, HEAVY_MS * 2)
+        } else heavyMs = maxOf(heavyMs - passed / 4f, 0f)
+        val hold = if (heavyMs >= HEAVY_MS) LONG_MS else HOLD_MS
+        if (verdict != Verdict.CLEAN || score >= AGAIN && nowMs - musicMs < RECENT_MS) musicMs = nowMs
+        // После тишины ещё не известно, что заиграет: пока не узнали, ждём музыку, а речь слышна и так.
+        else if (silent) musicMs = maxOf(musicMs, nowMs - hold + UNKNOWN_MS)
+        return nowMs - musicMs <= hold
+    }
+
+    /** Говорят ли сейчас или только что: тогда отделённый голос можно усиливать. */
+    fun speech(score: Float, nowMs: Long): Boolean {
+        if (score >= SPEECH) speechMs = nowMs
+        return nowMs - speechMs <= SPEECH_MS
+    }
+
+    /**
+     * Насколько можно дополнять сильную модель простой: 0..1. Только рядом с речью и когда музыки давно не слышно,
+     * иначе простая модель пропустит её нотки. Чем дольше играла музыка, тем дольше ждём: звон посуды на полсекунды
+     * тоже бывает похож на музыку.
+     * Вызывать после [music] и [speech].
+     */
+    fun help(music: Float, nowMs: Long): Float {
+        if (nowMs - speechMs > SPEECH_MS || nowMs - sureMs < minOf(QUIET_MS, pieceMs * 2)) return 0f
+        return ((FAINT - music) / (FAINT - NONE)).coerceIn(0f, 1f)
+    }
+
+    companion object {
+        const val QUIET_MS = 5000f
+        const val PIECE_MS = 3000L
+        const val FAINT = 0.4f
+        const val NONE = 0.15f
+        const val HOLD_MS = 1500L
+        const val LONG_MS = 3000L
+        const val HEAVY_MS = 3000f // столько музыки за последнее время, чтобы держать дольше
+        const val RECENT_MS = 15000L
+        const val AGAIN = 0.2f
+        const val UNKNOWN_MS = 1000L
+        const val SPEECH_MS = 2000L
+        const val SPEECH = 0.05f // в чистой музыке так не бывает, а речь под музыкой даёт и больше
+    }
+}
+
+/**
+ * Когда увеличивать запас вывода. Каждая прибавка уводит речь дальше от губ, а одиночное заикание длится сотые доли
+ * секунды, поэтому прибавляем, только если они идут одно за другим.
+ */
+class Stutters {
+    private var recent = 0f
+
+    /** [count] новых заиканий за [hops] шагов. @return пора ли увеличить запас. */
+    fun grow(count: Int, hops: Int): Boolean {
+        recent = maxOf(recent - hops * FADE, 0f) + count
+        if (recent < MANY) return false
+        recent = 0f
+        return true
+    }
+
+    private companion object {
+        const val MANY = 2.5f
+        const val FADE = 1f / 1250 // одно заикание забываем за 20 с
+    }
+}
+
+/**
+ * Успевает ли устройство считать сильную модель. Одиночная заминка ничего не решает: отказываемся, только если тяжело
+ * несколько секунд подряд, и через некоторое время пробуем снова, каждый раз вдвое позже.
+ */
+class Workload {
+    /** Сколько миллисекунд в среднем занимает шаг в 16 мс. */
+    var usual = 0f
+        private set
+    private var rest = 0
+    private var nextRest = REST_HOPS
+
+    /** @return считать ли сильную модель на следующем шаге. */
+    fun enough(spentMs: Float): Boolean {
+        usual += (minOf(spentMs, STALL_MS) - usual) * SPEED
+        if (rest > 0) { rest--; return rest == 0 }
+        if (usual <= MAX_MS) return true
+        rest = nextRest
+        nextRest = minOf(nextRest * 2, REST_HOPS * 32)
+        return false
+    }
+
+    companion object {
+        const val MAX_MS = 14.5f
+        const val STALL_MS = 32f
+        const val SPEED = 0.003f // около пяти секунд
+        const val REST_HOPS = 1875 // полминуты
+    }
+}
+
+/**
+ * Сколько захваченного звука накопилось сверх обычного. Запас всё время дышит, потому что система отдаёт звук порциями,
+ * поэтому сравниваем наименьшие значения за несколько секунд с наименьшим за всё время.
+ */
+class Backlog(private val tolerance: Int) {
+    private var usual = Int.MAX_VALUE
+    private var least = Int.MAX_VALUE
+    private var count = 0
+
+    /** @return сколько отсчётов пора выбросить, обычно 0. */
+    fun extra(waiting: Int): Int {
+        least = minOf(least, waiting)
+        if (++count < WINDOW) return 0
+        val now = least
+        least = Int.MAX_VALUE
+        count = 0
+        usual = minOf(usual, now)
+        return if (now - usual > tolerance) now - usual else 0
+    }
+
+    companion object { const val WINDOW = 12 }
 }

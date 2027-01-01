@@ -25,9 +25,8 @@ fun appVersion(context: Context) = context.packageManager.getPackageInfo(context
 
 /** Экран на выбранном языке. */
 abstract class LocalActivity : Activity() {
-    protected open val screen = GuardState.Screen.OTHER
 
-    override fun onResume() { super.onResume(); GuardState.screen = screen }
-    override fun onPause() { if (GuardState.screen == screen) GuardState.screen = GuardState.Screen.NONE; super.onPause() }
+    override fun onResume() { super.onResume(); GuardState.ownScreen = true }
+    override fun onPause() { GuardState.ownScreen = false; super.onPause() }
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
 }

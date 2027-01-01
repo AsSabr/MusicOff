@@ -4,81 +4,115 @@
     <string name="notification_text">Sesi dinliyor ve müziği kaldırıyor</string>
     <string name="turn_on">Aç</string>
     <string name="turn_off">Kapat</string>
-    <string name="music">Müzik</string>
-    <string name="speech">Konuşma</string>
     <string name="on">Açık</string>
     <string name="off">Kapalı</string>
-    <string name="granted">İzin verildi</string>
     <string name="language">Dil</string>
     <string name="st_off">Kapalı</string>
     <string name="st_idle">Ses bekleniyor</string>
     <string name="st_listening">Dinliyor: müzik yok</string>
     <string name="st_muted">Müzik susturuldu</string>
+    <string name="st_lowered">Müzik kısıldı</string>
     <string name="st_filtered">Müzikli konuşma: ses korunuyor</string>
     <string name="st_speech">Müzikli konuşma: ses açık</string>
     <string name="st_cutting">Müzik çıkarılıyor, konuşma kalıyor</string>
     <string name="st_excluded">Bu uygulamaya dokunulmuyor</string>
-    <string name="now_app">Şu an: %1$s</string>
-    <string name="infer">Kontrol: %1$d ms</string>
     <string name="privacy">Ses yalnızca bu cihazda işlenir; kaydedilmez ve hiçbir yere gönderilmez.</string>
-    <string name="mode">Mod</string>
-    <string name="mode_mute">Müziği sustur</string>
-    <string name="mode_cut">Konuşmanın altındaki müziği çıkar (deneysel)</string>
-    <string name="sensitivity">Hassasiyet</string>
-    <string name="mixed">Müzik üzerinde konuşulduğunda</string>
-    <string name="fast_voice">Sesin geri gelmesi</string>
-    <string name="fast_voice_on">Hızlı: ilk kelimeden itibaren</string>
-    <string name="fast_voice_off">Temkinli: sözlü şarkıları daha iyi susturur, ama yüksek müzikteki konuşmayı sık sık kaçırır</string>
-    <string name="apps">Uygulamalar</string>
-    <string name="apps_all">Hepsi izleniyor</string>
-    <string name="apps_excluded">Dokunulmayan: %1$d</string>
-    <string name="apps_hint">İzlemeyi açmak veya kapatmak için bir uygulama seçin.</string>
-    <string name="apps_hint_access">İstisnaların çalışması için ana ekranda “Erişim: kullanım istatistikleri” iznini verin.</string>
+    <string name="apps_hint">Müziğin kaldırılacağı uygulamaları seçin.</string>
     <string name="app_watch">Müziği kaldır</string>
     <string name="app_skip">Sese dokunma</string>
-    <string name="app_media">"  ·  medya"</string>
-    <string name="icon">Uygulama açıkken köşede simge</string>
-    <string name="badge">Müzik kaldırıldığında ekranda bildirim</string>
-    <string name="debug">Uygulamaların üzerinde hata ayıklama penceresi</string>
-    <string name="autostart">Cihaz açıldığında başlat</string>
-    <string name="autostart_blocked">Erişim yok. “Erişim: diğer uygulamaların üzerinde göster” iznini vermek için seçin</string>
-    <string name="autostart_off">Açık, ama MusicOff şu anda kapalı, bu yüzden kendiliğinden başlamaz</string>
-    <string name="autostart_forbidden">Açık, ama cihaz uygulamanın başlamasına izin vermedi. Cihaz ayarlarından otomatik başlatmaya izin verin (TCL’de Safety Guard uygulamasında) ya da bilgisayarda çalıştırın:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
-    <string name="access_overlay">Erişim: diğer uygulamaların üzerinde göster</string>
-    <string name="access_overlay_why">Simge, bildirim ve otomatik başlatma için gerekli</string>
-    <string name="access_usage">Erişim: kullanım istatistikleri</string>
-    <string name="access_usage_why">Seçilen uygulamalara dokunmamak için gerekli</string>
+    <string name="apps_on">Seçilenler</string>
+    <string name="apps_off">Diğerleri</string>
+    <string name="apps_more">Tümünü göster</string>
+    <string name="app_cast">Telefondan yayın</string>
+    <string name="ask_title">%1$s uygulamasında müzik kaldırılsın mı?</string>
+    <string name="ask_text">Bunu daha sonra MusicOff içinde, “Uygulamalar” bölümünden değiştirebilirsiniz.</string>
     <string name="overlay_hello">MusicOff açık. Kapatmak için uygulamayı açın</string>
     <string name="overlay_muted">Müzik susturuldu</string>
     <string name="overlay_filtered">Müzik kısıldı</string>
     <string name="overlay_cutting">Müzik çıkarılıyor</string>
-    <string name="dbg_title">MusicOff %1$s · hata ayıklama</string>
-    <string name="dbg_hears">Duyduğu: %1$s</string>
-    <string name="dbg_level">Seviye: %1$d dB</string>
-    <string name="dbg_by_effect">ses efektiyle susturur</string>
-    <string name="dbg_by_volume">ses seviyesiyle susturur (yedek)</string>
-    <string name="dbg_by_cut">müziği çıkarır</string>
-    <string name="dbg_times">Kontrol: %1$d ms  ·  geçiş: %2$d ms</string>
-    <string name="dbg_fast">Hızlı ses: %1$s</string>
-    <string name="dbg_fast_load">açık, yük %%%1$d</string>
-    <string name="dbg_fast_slow">kapalı, cihaz yetişemiyor</string>
-    <string name="dbg_lag">Ses %1$s ms gecikmeyle duyuluyor (ses yolu: %2$s ms)</string>
     <string name="denied">Ses kaydı izni olmadan uygulama müziği duyamaz</string>
     <string name="denied_settings">Uygulama ayarlarından “Mikrofon” iznini verin: bu izin olmadan müzik tanınamaz</string>
-    <string name="note_no_overlay">“Diğer uygulamaların üzerinde göster” erişimi yok; bu yüzden simge, bildirim, hata ayıklama penceresi ve otomatik başlatma çalışmıyor. Daha önce verdiyseniz cihaz bunu zamanında kaydedememiştir: yeniden verin ve cihazı kendi ayarlarından yeniden başlatın.</string>
     <string name="note_visualizer">Cihazın sesi dinlenemiyor: %1$s</string>
     <string name="note_no_signal">Ses çalıyor ama uygulama duyamıyor. Ses büyük olasılıkla Dolby veya DTS olarak alıcıya gidiyor: cihazın ses ayarlarında PCM veya Stereo seçin.</string>
     <string name="note_cut_old">Müzik çıkarma Android 10 ve üzerinde çalışır. Şimdilik müzik susturuluyor.</string>
     <string name="note_cut_dump">Müziği çıkarmak için bilgisayarda bir kez çalıştırın:\nadb shell pm grant tv.nomusic android.permission.DUMP\nŞimdilik müzik susturuluyor.</string>
     <string name="note_cut_consent">Ses yakalama onayı yok. Şimdilik müzik susturuluyor.</string>
+    <string name="granted">İzin verildi</string>
+    <string name="needed">İzin yok</string>
+    <string name="sec_sound">Müzik ve sesler</string>
+    <string name="sec_screen">Ekranda</string>
+    <string name="sec_device">Cihaz</string>
+    <string name="turn_on_about">Televizyonun sesini dinler ve içindeki müziği kaldırır.</string>
+    <string name="turn_off_about">MusicOff çalışıyor. Her şeyi eskisi gibi duymak için kapatın.</string>
+    <string name="language_about">Menünün ve bildirimlerin dili.</string>
+    <string name="mode">Mod</string>
+    <string name="mode_mute">Sustur</string>
+    <string name="mode_cut">Çıkar</string>
+    <string name="mode_about">Müziğin nasıl kaldırılacağı.</string>
+    <string name="mode_mute_about">Müzik çalarken tüm ses susar. Her cihaza uygundur.</string>
+    <string name="mode_cut_about">Yalnızca müzik çıkarılır, konuşma kalır. Deneysel: yavaş bir cihaz yetişemeyebilir.</string>
+    <string name="music_level">Müzik düzeyi</string>
+    <string name="music_level_off">Müzik yok</string>
+    <string name="music_level_percent">%%%1$d</string>
+    <string name="music_level_about">Müzik bulunduğunda ne kadar duyulacağı.</string>
+    <string name="music_level_mute_about">“Sustur” modunda bu, müzikle birlikte duyulan her şey için geçerlidir.</string>
+    <string name="others">Diğer sesler</string>
+    <string name="others_keep">Kalsın</string>
+    <string name="others_drop">Çıkar</string>
+    <string name="others_about">Müzik altındaki darbeler, adımlar, nal sesleri, gök gürültüsü, hayvanlar.</string>
+    <string name="others_keep_about">Bazen onlarla birlikte biraz müzik duyulabilir.</string>
+    <string name="others_drop_about">Müzikle birlikte kaybolur.</string>
+    <string name="others_cut_only">Yalnızca “Çıkar” modunda çalışır.</string>
+    <string name="sensitivity">Hassasiyet</string>
+    <string name="sensitivity_about">Bir sesin ne kadar kolay müzik sayılacağı.</string>
+    <string name="mixed">Müzikli konuşma</string>
+    <string name="mixed_about">Müzik üzerinde konuşulurken ve müzik ayrıca çıkarılamıyorsa ne yapılacağı.</string>
+    <string name="fast_voice">Sesin dönüşü</string>
+    <string name="fast_voice_on">Hızlı</string>
+    <string name="fast_voice_off">Temkinli</string>
+    <string name="fast_voice_about">Biri konuşmaya başladığında sesin nasıl geri geldiği.</string>
+    <string name="fast_voice_on_about">İlk kelimeden itibaren.</string>
+    <string name="fast_voice_off_about">Sözlü şarkıları daha iyi susturur, ama yüksek müzikteki konuşmayı sık sık kaçırır.</string>
+    <string name="apps">Uygulamalar</string>
+    <string name="apps_chosen">Seçili: %1$d</string>
+    <string name="apps_about">Müzik yalnızca seçilen uygulamalarda kaldırılır. Yeni bir video uygulamasını ilk açtığınızda MusicOff size sorar.</string>
+    <string name="apps_hint_access">Seçimin çalışması için ana ekranda “Kullanım erişimi” iznini verin.</string>
+    <string name="icon">Simge</string>
+    <string name="icon_about">MusicOff açıkken diğer uygulamaların üzerinde, köşede küçük bir simge.</string>
+    <string name="badge">Bildirim</string>
+    <string name="badge_about">Müzik kaldırılırken köşede kısa bir yazı.</string>
+    <string name="autostart">Otomatik başlatma</string>
+    <string name="autostart_about">MusicOff cihazla birlikte başlar.</string>
+    <string name="autostart_wait">Bekliyor</string>
+    <string name="autostart_blocked">İzin yok</string>
+    <string name="autostart_blocked_about">Otomatik başlatma için “Uygulamaların üzerinde” izni gerekir. Vermek için OK tuşuna basın.</string>
+    <string name="autostart_off_about">MusicOff şu anda kapalı, bu yüzden kendiliğinden başlamaz. Bir kez açın.</string>
+    <string name="autostart_forbidden">Engellendi</string>
+    <string name="autostart_forbidden_about">Cihaz uygulamanın başlamasına izin vermedi. Cihaz ayarlarından otomatik başlatmaya izin verin (TCL’de Safety Guard uygulamasında) ya da bilgisayarda çalıştırın:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
+    <string name="screen_blocked_about">“Uygulamaların üzerinde” izni gerekir. Vermek için OK tuşuna basın.</string>
+    <string name="access_overlay">Uygulamaların üzerinde</string>
+    <string name="access_overlay_about">Simge, bildirim ve otomatik başlatma için izin.</string>
+    <string name="access_usage">Kullanım erişimi</string>
+    <string name="access_usage_about">Hangi uygulamanın açık olduğunu gösterir. Müziği yalnızca seçilen uygulamalarda kaldırmak için gerekli.</string>
+    <string name="note_no_overlay">“Uygulamaların üzerinde” izni yok; bu yüzden simge, bildirim ve otomatik başlatma çalışmıyor. Daha önce verdiyseniz cihaz bunu zamanında kaydedememiştir: yeniden verin ve cihazı kendi ayarlarından yeniden başlatın.</string>
     <string-array name="sensitivity">
-        <item>Düşük: yalnızca belirgin müzik</item>
+        <item>Düşük</item>
         <item>Orta</item>
-        <item>Yüksek: kısık müzik bile</item>
+        <item>Yüksek</item>
+    </string-array>
+    <string-array name="sensitivity_about_each">
+        <item>Yalnızca belirgin müzik kaldırılır.</item>
+        <item>Çoğu video için uygundur.</item>
+        <item>Kısık müzik bile kaldırılır, ama başka sesler daha sık müzik sanılır.</item>
     </string-array>
     <string-array name="mixed">
-        <item>Sese dokunma</item>
-        <item>Ses bandını koru, bas ve zilleri kes</item>
-        <item>Konuşmayla birlikte sustur</item>
+        <item>Dokunma</item>
+        <item>Yalnızca ses</item>
+        <item>Sustur</item>
+    </string-array>
+    <string-array name="mixed_about_each">
+        <item>Ses, müzikle birlikte olduğu gibi çalar.</item>
+        <item>Konuşma bandı kalır, bas ve ziller kesilir.</item>
+        <item>Konuşma müzikle birlikte susar.</item>
     </string-array>
 </resources>

@@ -14,7 +14,7 @@ class Detector(
     private val decider: Decider,
     initial: Input,
     private val voice: () -> VoiceSpotter?,
-    private val onResult: (Scores, voice: Float, inferMs: Int, silent: Boolean) -> Unit,
+    private val onResult: (Scores, voice: Float, silent: Boolean) -> Unit,
 ) {
     class Input(val ring: FloatRing, val levelDb: () -> Float)
 
@@ -40,12 +40,24 @@ class Detector(
     private var inferMs = 0f
     /** Насколько уверенно речь слышна в звуке без музыки. */
     private var voiceScore = 0f
+    /** Музыка и другие звуки по двум последним проверкам: за секунду и за полсекунды. Берём то, что слышно яснее. */
+    @Volatile var nearMusic = 0f
+        private set
+    @Volatile var nearOther = 0f
+        private set
+    /** Самый заметный вид звуков по слабым признакам за последнюю секунду; 1 на пороге. */
+    @Volatile var hint = 0f
+        private set
+    private val hints = Hints()
+    /** Музыка, в которой уверены обе проверки. */
+    @Volatile var sureMusic = 0f
+        private set
 
     private fun loop() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY)
         var lastTotal = -1L
         var fullAt = 0L
-        var last = Scores(0f, 0f, 0f, "Silence")
+        var last = NOTHING
         while (running) {
             val started = SystemClock.elapsedRealtime()
             val src = input
@@ -54,22 +66,26 @@ class Detector(
             var hop = if (was == Verdict.CLEAN) HOP_MS else MUSIC_HOP_MS
             if (was != Verdict.CLEAN && started - fullAt < HOP_MS) {
                 val asked = checkVoice(src)
+                hear(last, short)
                 if (!asked) hop = FRAME_MS
-                if (asked || decider.verdict != was) onResult(last, voiceScore, inferMs.toInt(), false)
+                if (asked || decider.verdict != was) onResult(last, voiceScore, false)
             } else {
                 val total = src.ring.total
                 if (total != lastTotal && src.ring.latest(window)) {
                     lastTotal = total
                     fullAt = started
                     val silent = src.levelDb() < SILENT_DB || rms(window) == 0f
-                    last = if (silent) Scores(0f, 0f, 0f, "Silence") else classify(window)
+                    last = if (silent) NOTHING else classify(window)
                     var verdict = decider.update(last.music, last.speech, last.singing, silent, SystemClock.elapsedRealtime())
                     // Музыка только что нашлась. Прежде чем глушить, убеждаемся, что под неё не говорят.
                     if (was == Verdict.CLEAN && verdict == Verdict.MUSIC) { checkVoice(src); verdict = decider.verdict }
-                    if (verdict == Verdict.CLEAN) voiceScore = 0f
-                    Log.d("NoMusicDet", "%s music=%.2f speech=%.2f singing=%.2f voice=%.2f top=%s level=%.0f infer=%.0f"
-                        .format(java.util.Locale.US, verdict, last.music, last.speech, last.singing, voiceScore, last.top, src.levelDb(), inferMs))
-                    onResult(last, voiceScore, inferMs.toInt(), silent)
+                    if (verdict == Verdict.CLEAN) { voiceScore = 0f; short = NOTHING }
+                    hear(last, short)
+                    hint = hints.add(last.hints, short.hints)
+                    // До 20 строк в секунду, нужны только при отладке: adb shell setprop log.tag.NoMusicDet DEBUG
+                    if (Log.isLoggable("NoMusicDet", Log.DEBUG)) Log.d("NoMusicDet", "%s music=%.2f speech=%.2f singing=%.2f voice=%.2f other=%.2f hint=%.2f top=%s level=%.0f infer=%.0f"
+                        .format(java.util.Locale.US, verdict, last.music, last.speech, last.singing, voiceScore, nearOther, hint, last.top, src.levelDb(), inferMs))
+                    onResult(last, voiceScore, silent)
                 }
             }
             // На слабом процессоре проверяем реже, чтобы не мешать воспроизведению.
@@ -77,6 +93,15 @@ class Detector(
             val wait = hop - (SystemClock.elapsedRealtime() - started)
             if (wait > 0) Thread.sleep(wait)
         }
+    }
+
+    /** Последняя проверка полсекунды обычного звука. */
+    private var short = NOTHING
+
+    private fun hear(a: Scores, b: Scores) {
+        nearMusic = maxOf(a.music, b.music)
+        nearOther = maxOf(a.other, b.other)
+        sureMusic = minOf(a.music, b.music)
     }
 
     /** Говорят ли поверх музыки. false, если голоса явно нет и модель не понадобилась. */
@@ -93,6 +118,7 @@ class Detector(
             decider.updateVoice(s.speech, s.singing, SystemClock.elapsedRealtime())
         } else if (src.ring.latest(half)) {
             val s = classify(half)
+            short = s
             voiceScore = 0f
             decider.updateShort(s.speech, s.singing, SystemClock.elapsedRealtime())
         }
@@ -108,6 +134,7 @@ class Detector(
     }
 
     companion object {
+        private val NOTHING = Scores(0f, 0f, 0f, "Silence")
         const val HOP_MS = 200L
         const val MUSIC_HOP_MS = 50L
         const val FRAME_MS = 16L

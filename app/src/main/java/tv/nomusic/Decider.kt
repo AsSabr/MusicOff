@@ -45,6 +45,9 @@ class Decider(@Volatile var onThreshold: Float = 0.4f) {
         else -> Verdict.MUSIC
     }
 
+    /** Звук возвращён на пробу: голос пока только похож. */
+    @get:Synchronized val onTrial get() = trialMs != NEVER
+
     @Synchronized
     fun update(music: Float, speech: Float, singing: Float, silent: Boolean, nowMs: Long): Verdict {
         if (silent) {
@@ -155,7 +158,7 @@ class Decider(@Volatile var onThreshold: Float = 0.4f) {
 
     private fun sang(nowMs: Long) = nowMs - singingMs <= SINGING_HOLD_MS
 
-    /** Почему быстрому признаку сейчас не верим: ♪ слышно пение, ⏸ недавно ошибся. Для окна отладки. */
+    /** Почему быстрому признаку сейчас не верим: ♪ слышно пение, ⏸ недавно ошибся. Для журнала. */
     @Synchronized
     fun doubts(nowMs: Long) = (if (sang(nowMs)) "♪" else "") + if (jumpPause.over(nowMs)) "" else "⏸"
 

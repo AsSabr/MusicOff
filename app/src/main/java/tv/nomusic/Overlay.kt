@@ -10,34 +10,28 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import tv.nomusic.GuardState.Phase
-import tv.nomusic.GuardState.Screen
 
 /**
- * Окна поверх других приложений: значок в углу (приложение работает), подпись рядом с ним (почему сейчас
- * нет звука) и окно отладки. Нажать их пультом нельзя, фокус они не забирают.
+ * Поверх других приложений: значок в углу (приложение работает) и подпись рядом с ним (почему сейчас нет звука).
+ * Нажать их пультом нельзя, фокус они не забирают. Отдельно от них: вопрос о новом приложении.
  */
 class Overlay(private val context: Context) {
-    class Look(val icon: Boolean, val badge: Boolean, val debug: Boolean)
+    class Look(val icon: Boolean, val badge: Boolean)
 
     private val wm = context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var ui: Context = context
-    @Volatile private var look = Look(icon = false, badge = false, debug = false)
+    @Volatile private var look = Look(icon = false, badge = false)
     private var chip: Chip? = null
-    private var panel: TextView? = null
     private var greetUntil = 0L
-    private var screen = Screen.NONE
-    /** Наш экран в арабском зеркальный, а поверх чужих приложений углы не меняются. */
-    private val mirrored get() = screen != Screen.NONE && ui.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-
-    /** Текст окна отладки собираем, только если его видно. */
-    val debug get() = look.debug
+    private var own = false
 
     fun configure(ui: Context, look: Look) = main.post {
         this.ui = ui
@@ -50,33 +44,67 @@ class Overlay(private val context: Context) {
         greetUntil = SystemClock.elapsedRealtime() + GREET_MS
     }
 
-    fun show(phase: Phase, debugText: String?) = main.post {
+    fun show(phase: Phase) = main.post {
         if (!Settings.canDrawOverlays(context)) return@post
-        if (GuardState.screen != screen) {
-            screen = GuardState.screen
+        if (GuardState.ownScreen != own) {
+            own = GuardState.ownScreen
             removeAll()
         }
         val text = when {
-            screen != Screen.NONE -> 0 // на нашем экране всё и так написано
             look.badge && phase == Phase.MUTED -> R.string.overlay_muted
-            look.badge && phase == Phase.FILTERED -> R.string.overlay_filtered
+            look.badge && (phase == Phase.LOWERED || phase == Phase.FILTERED) -> R.string.overlay_filtered
             look.badge && phase == Phase.CUTTING -> R.string.overlay_cutting
             look.icon && SystemClock.elapsedRealtime() < greetUntil -> R.string.overlay_hello
             else -> 0
         }
-        if (phase == Phase.OFF || (!look.icon && text == 0)) { chip?.let { remove(it.view) }; chip = null }
+        // На нашем экране всё и так написано.
+        if (own || phase == Phase.OFF || (!look.icon && text == 0)) { chip?.let { remove(it.view) }; chip = null }
         else (chip ?: Chip().also { chip = it }).set(text)
-
-        if (look.debug && debugText != null && screen != Screen.OTHER) (panel ?: createPanel().also { panel = it }).let { if (it.text.toString() != debugText) it.text = debugText }
     }
 
-    fun hide() { main.post { removeAll() } }
+    fun hide() { main.post { removeAll(); closeQuestion() } }
+
+    private var question: View? = null
+    private val closeLater = Runnable { closeQuestion() }
+
+    /** Вопрос о новом приложении. Единственное окно, которое забирает пульт; без ответа закроется и придёт в другой раз. */
+    fun ask(app: String, answer: (Boolean) -> Unit) = main.post {
+        closeQuestion()
+        if (!Settings.canDrawOverlays(context)) return@post
+        val v = object : LinearLayout(ui) {
+            override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+                if (e.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(e)
+                if (e.action == KeyEvent.ACTION_UP) closeQuestion()
+                return true
+            }
+        }.apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = ui.resources.configuration.layoutDirection
+            background = pill(0xF212142B.toInt(), 16)
+            setPadding(dp(24), dp(20), dp(24), dp(17))
+            addView(Ui.text(ui, ui.getString(R.string.ask_title, app), 20f, bold = true))
+            addView(Ui.text(ui, ui.getString(R.string.ask_text), 14f, Ui.DIM).apply { setPadding(0, dp(4), 0, dp(14)) })
+            for ((text, on) in listOf(R.string.app_watch to true, R.string.app_skip to false))
+                addView(Row(ui, ui.getString(text)) { closeQuestion(); answer(on) })
+        }
+        val lp = params(Gravity.CENTER, 0, 0).apply { width = dp(440); flags = WindowManager.LayoutParams.FLAG_DIM_BEHIND; dimAmount = 0.5f }
+        add(v, lp)
+        question = v
+        v.getChildAt(2).requestFocus()
+        main.postDelayed(closeLater, ASK_MS)
+    }
+
+    fun dropQuestion() { main.post { closeQuestion() } }
+
+    private fun closeQuestion() {
+        main.removeCallbacks(closeLater)
+        question?.let(::remove)
+        question = null
+    }
 
     private fun removeAll() {
         chip?.let { remove(it.view) }
-        panel?.let { remove(it) }
         chip = null
-        panel = null
     }
 
     private fun remove(v: View) { runCatching { wm.removeView(v) } }
@@ -84,7 +112,7 @@ class Overlay(private val context: Context) {
     private inner class Chip {
         private val label = TextView(ui).apply { setTextColor(Color.WHITE); textSize = 14f; setPadding(dp(8), 0, dp(6), 0) }
         private val image = ImageView(ui).apply { setImageResource(R.mipmap.ic_launcher) }
-        private val lp = params(Gravity.TOP or if (mirrored) Gravity.LEFT else Gravity.RIGHT, CHIP_X, CHIP_Y)
+        private val lp = params(Gravity.TOP or Gravity.RIGHT, CHIP_X, CHIP_Y)
         private var shown = -1
         private var movedMs = SystemClock.elapsedRealtime()
         private var step = 0
@@ -118,18 +146,6 @@ class Overlay(private val context: Context) {
         }
     }
 
-    private fun createPanel() = TextView(ui).apply {
-        layoutDirection = ui.resources.configuration.layoutDirection
-        textDirection = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
-        setTextColor(Color.WHITE)
-        textSize = 12f
-        setLineSpacing(0f, 1.12f)
-        setPadding(dp(14), dp(10), dp(14), dp(10))
-        background = pill(0xD910122A.toInt(), 12)
-        width = dp(300)
-        add(this, params((if (screen == Screen.MAIN) Gravity.BOTTOM else Gravity.TOP) or if (mirrored) Gravity.RIGHT else Gravity.LEFT, if (screen == Screen.MAIN) 40 else 24, 20))
-    }
-
     private fun pill(color: Int, radius: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat() }
     private fun dp(v: Int) = Ui.dp(context, v)
 
@@ -149,6 +165,7 @@ class Overlay(private val context: Context) {
         const val CHIP_Y = 12
         const val IDLE_ALPHA = 0.5f
         const val GREET_MS = 8000L
+        const val ASK_MS = 30_000L
         const val SHIFT_MS = 60_000L
     }
 }

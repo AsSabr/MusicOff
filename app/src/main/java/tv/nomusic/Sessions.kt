@@ -42,7 +42,7 @@ class SessionMuter {
     fun sync(sessions: List<PlayerSession>): Int {
         val ids = sessions.map { it.session }.toSet()
         muted.keys.filter { it !in ids }.forEach { muted.remove(it)?.release() }
-        for (id in ids) if (id !in muted) EffectMuter.open(id)?.let { it.apply(Action.MUTE); muted[id] = it }
+        for (id in ids) if (id !in muted) EffectMuter.open(id)?.let { it.silence(); muted[id] = it }
         return sessions.count { it.started && it.session in muted }
     }
 

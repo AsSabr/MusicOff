@@ -4,81 +4,115 @@
     <string name="notification_text">Слежу за звуком и убираю музыку</string>
     <string name="turn_on">Включить</string>
     <string name="turn_off">Выключить</string>
-    <string name="music">Музыка</string>
-    <string name="speech">Речь</string>
     <string name="on">Включено</string>
     <string name="off">Выключено</string>
-    <string name="granted">Разрешено</string>
     <string name="language">Язык</string>
     <string name="st_off">Выключено</string>
     <string name="st_idle">Жду звук</string>
     <string name="st_listening">Слушаю: музыки нет</string>
     <string name="st_muted">Музыка заглушена</string>
+    <string name="st_lowered">Музыка приглушена</string>
     <string name="st_filtered">Речь с музыкой: оставляю голос</string>
     <string name="st_speech">Речь с музыкой: звук включён</string>
     <string name="st_cutting">Вырезаю музыку, оставляю речь</string>
     <string name="st_excluded">Это приложение не трогаю</string>
-    <string name="now_app">Сейчас: %1$s</string>
-    <string name="infer">Проверка: %1$d мс</string>
     <string name="privacy">Звук обрабатывается только на этом устройстве, не записывается и никуда не отправляется.</string>
-    <string name="mode">Режим</string>
-    <string name="mode_mute">Заглушать музыку</string>
-    <string name="mode_cut">Вырезать музыку из-под речи (эксперимент)</string>
-    <string name="sensitivity">Чувствительность</string>
-    <string name="mixed">Если под музыку говорят</string>
-    <string name="fast_voice">Возврат голоса</string>
-    <string name="fast_voice_on">Быстро: с первого слова</string>
-    <string name="fast_voice_off">Осторожно: лучше глушит песни со словами, но часто теряет речь за громкой музыкой</string>
-    <string name="apps">Приложения</string>
-    <string name="apps_all">Слежу за всеми</string>
-    <string name="apps_excluded">Не трогаю: %1$d</string>
-    <string name="apps_hint">Выберите приложение, чтобы включить или отключить слежение за ним.</string>
-    <string name="apps_hint_access">Чтобы исключения работали, разрешите на главном экране «Доступ: статистика использования».</string>
+    <string name="apps_hint">Выберите, в каких приложениях убирать музыку.</string>
     <string name="app_watch">Убирать музыку</string>
     <string name="app_skip">Не трогать звук</string>
-    <string name="app_media">"  ·  мультимедиа"</string>
-    <string name="icon">Значок в углу, пока приложение работает</string>
-    <string name="badge">Подпись на экране, когда музыка убрана</string>
-    <string name="debug">Окно отладки поверх приложений</string>
-    <string name="autostart">Запускать при включении устройства</string>
-    <string name="autostart_blocked">Нет доступа. Нажмите, чтобы дать «Доступ: поверх других приложений»</string>
-    <string name="autostart_off">Включено, но сейчас MusicOff выключен, поэтому сам он не запустится</string>
-    <string name="autostart_forbidden">Включено, но устройство не дало приложению запуститься. Разрешите автозапуск в настройках устройства (на TCL в программе Safety Guard) или выполните на компьютере:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
-    <string name="access_overlay">Доступ: поверх других приложений</string>
-    <string name="access_overlay_why">Нужен для значка, подписи и автозапуска</string>
-    <string name="access_usage">Доступ: статистика использования</string>
-    <string name="access_usage_why">Нужен, чтобы не трогать выбранные приложения</string>
+    <string name="apps_on">Выбранные</string>
+    <string name="apps_off">Остальные</string>
+    <string name="apps_more">Показать все</string>
+    <string name="app_cast">Трансляция с телефона</string>
+    <string name="ask_title">Убирать музыку в %1$s?</string>
+    <string name="ask_text">Потом это можно изменить в MusicOff, в пункте «Приложения».</string>
     <string name="overlay_hello">MusicOff работает. Чтобы выключить, откройте приложение</string>
     <string name="overlay_muted">Музыка заглушена</string>
     <string name="overlay_filtered">Музыка приглушена</string>
     <string name="overlay_cutting">Музыка вырезается</string>
-    <string name="dbg_title">MusicOff %1$s · отладка</string>
-    <string name="dbg_hears">Слышит: %1$s</string>
-    <string name="dbg_level">Уровень: %1$d дБ</string>
-    <string name="dbg_by_effect">глушит звуковым эффектом</string>
-    <string name="dbg_by_volume">глушит громкостью (запасной способ)</string>
-    <string name="dbg_by_cut">вырезает музыку</string>
-    <string name="dbg_times">Проверка: %1$d мс  ·  переключение: %2$d мс</string>
-    <string name="dbg_fast">Быстрый голос: %1$s</string>
-    <string name="dbg_fast_load">включён, нагрузка %1$d%%</string>
-    <string name="dbg_fast_slow">отключён, устройство не успевает</string>
-    <string name="dbg_lag">Опоздание звука: %1$s мс (звуковой тракт: %2$s мс)</string>
     <string name="denied">Без разрешения на запись звука приложение не услышит музыку</string>
     <string name="denied_settings">Разрешите «Микрофон» в настройках приложения: без этого музыку не распознать</string>
-    <string name="note_no_overlay">Нет доступа «поверх других приложений», поэтому не работают значок, подпись, окно отладки и автозапуск. Если вы его уже давали, устройство не успело его сохранить: дайте ещё раз и перезагрузите устройство через его настройки.</string>
     <string name="note_visualizer">Не удаётся послушать звук устройства: %1$s</string>
     <string name="note_no_signal">Звук играет, но приложение его не слышит. Вероятно, он уходит на ресивер в Dolby или DTS: выберите в настройках звука устройства PCM или «Стерео».</string>
     <string name="note_cut_old">Вырезание работает с Android 10. Пока музыка заглушается.</string>
     <string name="note_cut_dump">Для вырезания один раз выполните на компьютере:\nadb shell pm grant tv.nomusic android.permission.DUMP\nПока музыка заглушается.</string>
     <string name="note_cut_consent">Нет согласия на захват звука. Пока музыка заглушается.</string>
+    <string name="granted">Разрешено</string>
+    <string name="needed">Нет доступа</string>
+    <string name="sec_sound">Музыка и звуки</string>
+    <string name="sec_screen">На экране</string>
+    <string name="sec_device">Устройство</string>
+    <string name="turn_on_about">Слушает звук телевизора и убирает из него музыку.</string>
+    <string name="turn_off_about">MusicOff работает. Выключите, чтобы слышать всё как было.</string>
+    <string name="language_about">Язык меню и надписей.</string>
+    <string name="mode">Режим</string>
+    <string name="mode_mute">Заглушать</string>
+    <string name="mode_cut">Вырезать</string>
+    <string name="mode_about">Как убирать музыку.</string>
+    <string name="mode_mute_about">Пока играет музыка, весь звук молчит. Подходит любому устройству.</string>
+    <string name="mode_cut_about">Убирается только музыка, речь остаётся. Эксперимент: слабое устройство может не справиться.</string>
+    <string name="music_level">Громкость музыки</string>
+    <string name="music_level_off">Без музыки</string>
+    <string name="music_level_percent">%1$d%%</string>
+    <string name="music_level_about">Насколько слышна музыка, когда она найдена.</string>
+    <string name="music_level_mute_about">В режиме «Заглушать» это относится и ко всему, что звучит вместе с ней.</string>
+    <string name="others">Другие звуки</string>
+    <string name="others_keep">Оставлять</string>
+    <string name="others_drop">Убирать</string>
+    <string name="others_about">Удары, шаги, копыта, гром, животные под музыку.</string>
+    <string name="others_keep_about">Иногда вместе с ними слышно немного музыки.</string>
+    <string name="others_drop_about">Пропадут вместе с музыкой.</string>
+    <string name="others_cut_only">Работает только в режиме «Вырезать».</string>
+    <string name="sensitivity">Чувствительность</string>
+    <string name="sensitivity_about">Насколько легко принимать звук за музыку.</string>
+    <string name="mixed">Речь под музыку</string>
+    <string name="mixed_about">Что делать, когда под музыку говорят, а вырезать её отдельно нельзя.</string>
+    <string name="fast_voice">Возврат голоса</string>
+    <string name="fast_voice_on">Быстрый</string>
+    <string name="fast_voice_off">Осторожный</string>
+    <string name="fast_voice_about">Как возвращается звук, когда начинают говорить.</string>
+    <string name="fast_voice_on_about">С первого слова.</string>
+    <string name="fast_voice_off_about">Лучше глушит песни со словами, но часто теряет речь за громкой музыкой.</string>
+    <string name="apps">Приложения</string>
+    <string name="apps_chosen">Выбрано: %1$d</string>
+    <string name="apps_about">Музыка убирается только в выбранных приложениях. О новом приложении для видео MusicOff спросит, когда вы его откроете.</string>
+    <string name="apps_hint_access">Чтобы выбор работал, разрешите на главном экране «Доступ к статистике».</string>
+    <string name="icon">Значок</string>
+    <string name="icon_about">Маленький значок в углу поверх других приложений, пока MusicOff включён.</string>
+    <string name="badge">Подпись</string>
+    <string name="badge_about">Короткая подпись в углу, когда музыка убирается.</string>
+    <string name="autostart">Автозапуск</string>
+    <string name="autostart_about">MusicOff включается вместе с устройством.</string>
+    <string name="autostart_wait">Ожидает</string>
+    <string name="autostart_blocked">Нет доступа</string>
+    <string name="autostart_blocked_about">Для автозапуска нужен доступ «Поверх приложений». Нажмите ОК, чтобы его дать.</string>
+    <string name="autostart_off_about">Сейчас MusicOff выключен, поэтому сам он не запустится. Включите его один раз.</string>
+    <string name="autostart_forbidden">Запрещён</string>
+    <string name="autostart_forbidden_about">Устройство не дало приложению запуститься. Разрешите автозапуск в настройках устройства (на TCL в программе Safety Guard) или выполните на компьютере:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
+    <string name="screen_blocked_about">Нужен доступ «Поверх приложений». Нажмите ОК, чтобы его дать.</string>
+    <string name="access_overlay">Поверх приложений</string>
+    <string name="access_overlay_about">Доступ для значка, подписи и автозапуска.</string>
+    <string name="access_usage">Доступ к статистике</string>
+    <string name="access_usage_about">По нему видно, какое приложение открыто. Нужен, чтобы убирать музыку только в выбранных приложениях.</string>
+    <string name="note_no_overlay">Нет доступа «Поверх приложений», поэтому не работают значок, подпись и автозапуск. Если вы его уже давали, устройство не успело его сохранить: дайте ещё раз и перезагрузите устройство через его настройки.</string>
     <string-array name="sensitivity">
-        <item>Низкая: только явная музыка</item>
+        <item>Низкая</item>
         <item>Средняя</item>
-        <item>Высокая: даже тихая музыка</item>
+        <item>Высокая</item>
+    </string-array>
+    <string-array name="sensitivity_about_each">
+        <item>Убирается только явная музыка.</item>
+        <item>Подходит для большинства видео.</item>
+        <item>Убирается даже тихая музыка, но за неё чаще принимаются другие звуки.</item>
     </string-array>
     <string-array name="mixed">
-        <item>Не трогать звук</item>
-        <item>Оставить полосу голоса, убрать бас и тарелки</item>
-        <item>Заглушать вместе с речью</item>
+        <item>Не трогать</item>
+        <item>Только голос</item>
+        <item>Заглушать</item>
+    </string-array>
+    <string-array name="mixed_about_each">
+        <item>Звук идёт как есть, вместе с музыкой.</item>
+        <item>Остаётся полоса голоса, бас и тарелки убираются.</item>
+        <item>Речь молчит вместе с музыкой.</item>
     </string-array>
 </resources>

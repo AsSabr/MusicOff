@@ -5,81 +5,115 @@
     <string name="notification_text">Listening to the sound and removing music</string>
     <string name="turn_on">Turn on</string>
     <string name="turn_off">Turn off</string>
-    <string name="music">Music</string>
-    <string name="speech">Speech</string>
     <string name="on">On</string>
     <string name="off">Off</string>
-    <string name="granted">Allowed</string>
     <string name="language">Language</string>
     <string name="st_off">Off</string>
     <string name="st_idle">Waiting for sound</string>
     <string name="st_listening">Listening: no music</string>
     <string name="st_muted">Music muted</string>
+    <string name="st_lowered">Music turned down</string>
     <string name="st_filtered">Speech with music: keeping the voice</string>
     <string name="st_speech">Speech with music: sound is on</string>
     <string name="st_cutting">Removing music, keeping speech</string>
     <string name="st_excluded">This app is left alone</string>
-    <string name="now_app">Now: %1$s</string>
-    <string name="infer">Check: %1$d ms</string>
     <string name="privacy">Sound is processed only on this device. It is never recorded or sent anywhere.</string>
-    <string name="mode">Mode</string>
-    <string name="mode_mute">Mute music</string>
-    <string name="mode_cut">Remove music under speech (experimental)</string>
-    <string name="sensitivity">Sensitivity</string>
-    <string name="mixed">When people talk over music</string>
-    <string name="fast_voice">How the voice comes back</string>
-    <string name="fast_voice_on">Fast: from the first word</string>
-    <string name="fast_voice_off">Careful: mutes songs with words better, but often misses speech over loud music</string>
-    <string name="apps">Apps</string>
-    <string name="apps_all">Watching all of them</string>
-    <string name="apps_excluded">Left alone: %1$d</string>
-    <string name="apps_hint">Choose an app to turn watching on or off.</string>
-    <string name="apps_hint_access">For exclusions to work, allow “Access: usage statistics” on the main screen.</string>
+    <string name="apps_hint">Choose the apps where music should be removed.</string>
     <string name="app_watch">Remove music</string>
     <string name="app_skip">Leave the sound alone</string>
-    <string name="app_media">"  ·  media"</string>
-    <string name="icon">Icon in the corner while the app is on</string>
-    <string name="badge">On-screen message when music is removed</string>
-    <string name="debug">Debug window over other apps</string>
-    <string name="autostart">Start when the device turns on</string>
-    <string name="autostart_blocked">No access. Select to grant “Access: display over other apps”</string>
-    <string name="autostart_off">On, but MusicOff is turned off now, so it will not start by itself</string>
-    <string name="autostart_forbidden">On, but the device did not let the app start. Allow autostart in the device settings (on TCL, in the Safety Guard app) or run on a computer:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
-    <string name="access_overlay">Access: display over other apps</string>
-    <string name="access_overlay_why">Needed for the icon, messages and autostart</string>
-    <string name="access_usage">Access: usage statistics</string>
-    <string name="access_usage_why">Needed to leave the chosen apps alone</string>
+    <string name="apps_on">Chosen</string>
+    <string name="apps_off">Others</string>
+    <string name="apps_more">Show all</string>
+    <string name="app_cast">Casting from a phone</string>
+    <string name="ask_title">Remove music in %1$s?</string>
+    <string name="ask_text">You can change this later in MusicOff, under Apps.</string>
     <string name="overlay_hello">MusicOff is on. To turn it off, open the app</string>
     <string name="overlay_muted">Music muted</string>
     <string name="overlay_filtered">Music lowered</string>
     <string name="overlay_cutting">Removing music</string>
-    <string name="dbg_title">MusicOff %1$s · debug</string>
-    <string name="dbg_hears">Hears: %1$s</string>
-    <string name="dbg_level">Level: %1$d dB</string>
-    <string name="dbg_by_effect">mutes with a sound effect</string>
-    <string name="dbg_by_volume">mutes with the volume (backup)</string>
-    <string name="dbg_by_cut">removes the music</string>
-    <string name="dbg_times">Check: %1$d ms  ·  switch: %2$d ms</string>
-    <string name="dbg_fast">Fast voice: %1$s</string>
-    <string name="dbg_fast_load">on, load %1$d%%</string>
-    <string name="dbg_fast_slow">off, this device is too slow</string>
-    <string name="dbg_lag">Sound is heard %1$s ms late (audio path: %2$s ms)</string>
     <string name="denied">Without permission to record audio the app cannot hear music</string>
     <string name="denied_settings">Allow “Microphone” in the app settings: music cannot be recognized without it</string>
-    <string name="note_no_overlay">No “display over other apps” access, so the icon, messages, debug window and autostart do not work. If you have already granted it, the device did not save it in time: grant it again, then restart the device from its settings.</string>
     <string name="note_visualizer">Cannot listen to the device sound: %1$s</string>
     <string name="note_no_signal">Sound is playing, but the app cannot hear it. It is probably sent to a receiver as Dolby or DTS: choose PCM or Stereo in the device sound settings.</string>
     <string name="note_cut_old">Removing music needs Android 10 or later. For now music is muted.</string>
     <string name="note_cut_dump">To remove music, run this once on a computer:\nadb shell pm grant tv.nomusic android.permission.DUMP\nFor now music is muted.</string>
     <string name="note_cut_consent">No consent to capture sound. For now music is muted.</string>
+    <string name="granted">Allowed</string>
+    <string name="needed">Not allowed</string>
+    <string name="sec_sound">Music and sounds</string>
+    <string name="sec_screen">On screen</string>
+    <string name="sec_device">Device</string>
+    <string name="turn_on_about">Listens to the TV sound and removes music from it.</string>
+    <string name="turn_off_about">MusicOff is working. Turn it off to hear everything as it was.</string>
+    <string name="language_about">Language of the menu and messages.</string>
+    <string name="mode">Mode</string>
+    <string name="mode_mute">Mute</string>
+    <string name="mode_cut">Remove</string>
+    <string name="mode_about">How music is removed.</string>
+    <string name="mode_mute_about">While music plays, all sound is silent. Light on any device.</string>
+    <string name="mode_cut_about">Only the music is removed; speech stays. Experimental: a slow device may not keep up.</string>
+    <string name="music_level">Music volume</string>
+    <string name="music_level_off">No music</string>
+    <string name="music_level_percent">%1$d%%</string>
+    <string name="music_level_about">How loud music stays when it is found.</string>
+    <string name="music_level_mute_about">In “Mute” mode this also applies to everything heard along with the music.</string>
+    <string name="others">Other sounds</string>
+    <string name="others_keep">Keep</string>
+    <string name="others_drop">Remove</string>
+    <string name="others_about">Impacts, steps, hooves, thunder, animals under music.</string>
+    <string name="others_keep_about">Sometimes a little music comes through with them.</string>
+    <string name="others_drop_about">They go away together with the music.</string>
+    <string name="others_cut_only">Works only in “Remove” mode.</string>
+    <string name="sensitivity">Sensitivity</string>
+    <string name="sensitivity_about">How easily a sound is taken for music.</string>
+    <string name="mixed">Speech over music</string>
+    <string name="mixed_about">What to do when people talk over music and the music cannot be removed separately.</string>
+    <string name="fast_voice">Voice return</string>
+    <string name="fast_voice_on">Fast</string>
+    <string name="fast_voice_off">Careful</string>
+    <string name="fast_voice_about">How the sound comes back when someone starts talking.</string>
+    <string name="fast_voice_on_about">From the first word.</string>
+    <string name="fast_voice_off_about">Mutes songs with words better, but often misses speech over loud music.</string>
+    <string name="apps">Apps</string>
+    <string name="apps_chosen">Chosen: %1$d</string>
+    <string name="apps_about">Music is removed only in the chosen apps. MusicOff will ask about a new video app when you first open it.</string>
+    <string name="apps_hint_access">For the choice to work, allow “App usage access” on the main screen.</string>
+    <string name="icon">Icon</string>
+    <string name="icon_about">A small icon in the corner over other apps while MusicOff is on.</string>
+    <string name="badge">Message</string>
+    <string name="badge_about">A short message in the corner when music is being removed.</string>
+    <string name="autostart">Autostart</string>
+    <string name="autostart_about">MusicOff starts together with the device.</string>
+    <string name="autostart_wait">Waiting</string>
+    <string name="autostart_blocked">No access</string>
+    <string name="autostart_blocked_about">Autostart needs “Show over apps”. Press OK to allow it.</string>
+    <string name="autostart_off_about">MusicOff is turned off now, so it will not start by itself. Turn it on once.</string>
+    <string name="autostart_forbidden">Blocked</string>
+    <string name="autostart_forbidden_about">The device did not let the app start. Allow autostart in the device settings (on TCL, in the Safety Guard app) or run on a computer:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
+    <string name="screen_blocked_about">Needs “Show over apps”. Press OK to allow it.</string>
+    <string name="access_overlay">Show over apps</string>
+    <string name="access_overlay_about">Access for the icon, messages and autostart.</string>
+    <string name="access_usage">App usage access</string>
+    <string name="access_usage_about">Access that tells which app is open. Needed to remove music only in the chosen apps.</string>
+    <string name="note_no_overlay">No “Show over apps” access, so the icon, messages and autostart do not work. If you have already granted it, the device did not save it in time: grant it again, then restart the device from its settings.</string>
     <string-array name="sensitivity">
-        <item>Low: only obvious music</item>
+        <item>Low</item>
         <item>Medium</item>
-        <item>High: even quiet music</item>
+        <item>High</item>
+    </string-array>
+    <string-array name="sensitivity_about_each">
+        <item>Only obvious music is removed.</item>
+        <item>Suits most videos.</item>
+        <item>Even quiet music is removed, but other sounds are mistaken for it more often.</item>
     </string-array>
     <string-array name="mixed">
-        <item>Leave the sound alone</item>
-        <item>Keep the voice band, cut bass and cymbals</item>
-        <item>Mute together with the speech</item>
+        <item>Leave</item>
+        <item>Voice only</item>
+        <item>Mute</item>
+    </string-array>
+    <string-array name="mixed_about_each">
+        <item>The sound plays as is, with the music.</item>
+        <item>The voice band stays; bass and cymbals are cut.</item>
+        <item>The speech is muted together with the music.</item>
     </string-array>
 </resources>

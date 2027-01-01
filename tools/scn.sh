@@ -9,6 +9,7 @@
 #   voice-band   как voice, «Оставить полосу голоса»
 #   voice-volume то же, «Не трогать звук», запасное заглушение громкостью
 # LAG=мс: анализатор слышит звук с опозданием, как на телевизоре с долгим звуковым трактом.
+# LEVEL=0..4: «Громкость музыки», номер по порядку (0: без музыки, 2: 15%).
 # APK=путь: проверить другую отладочную сборку, OUT=имя: другое имя результата
 # Несколько сценариев сразу: разные порты (5554, 5556, 5558, 5560) и запуск с паузой около 10 с.
 # Эмулятор запускается с -read-only: всё, что ставится, после остановки забывается.
@@ -25,12 +26,17 @@ case "$N" in
   voice-band) VOL=15; TRACK=live; PREP='true';;
   *) echo "scn.sh <mute|cut|volume|volume-mid|voice|voice-loud|voice-film|voice-band|voice-volume> [порт]"; exit 2;;
 esac
+case "$N" in cut) XML=cut;; voice|voice-loud|voice-film|voice-volume) XML=voice;; *) XML=;; esac
 MODE=$N; N=${OUT:-$N}; TRACK=${TRACK:-test}
 T="$(cygpath -m "$(cd "$(dirname "$0")" && pwd)")"; SP="$T/out"; W="$SP/emu-$N.wav"; mkdir -p "$SP"
 [ -f "$T/audio/test.wav" ] || node "$T/mk.js" >/dev/null || exit 1
 [ -f "$T/audio/live.wav" ] || node "$T/mktrans.js" 9 live >/dev/null || exit 1
 [ -f "$T/audio/film.wav" ] || OVER=-5,-8,-10 node "$T/mktrans.js" 9 film >/dev/null || exit 1
 [ -f "$T/audio/loud.wav" ] || OVER=-1,-4,-7 node "$T/mktrans.js" 9 loud >/dev/null || exit 1
+if [ -n "$LEVEL" ]; then
+  { if [ -n "$XML" ]; then cat "$T/$XML.xml"; else echo '<map></map>'; fi; } | sed "s#</map>#<int name=\"musicLevel\" value=\"$LEVEL\" /></map>#" > "$SP/$N.xml"
+  PREP="$PREP; cat /data/local/tmp/level.xml > shared_prefs/settings.xml"
+fi
 LEN=$(( ($(stat -c %s "$T/audio/$TRACK.wav") - 44) / 192000 + 1 ))
 . /n/android-tools/env.sh; export MSYS_NO_PATHCONV=1; S="-s emulator-$P"; B="$(cygpath -m "$NOMUSIC_BUILD_DIR")"
 A1="${APK:-$B/app/outputs/apk/debug/app-debug.apk}"; A2="$B/testplayer/outputs/apk/debug/testplayer-debug.apk"
@@ -41,10 +47,11 @@ sleep 10; for i in $(seq 1 90); do [ "$(timeout 5 adb.exe $S shell getprop sys.b
 [ "$i" = 90 ] && { echo "=== $N: эмулятор не загрузился"; adb.exe $S emu kill; exit 1; }
 sleep 4
 adb.exe $S push "$T/cut.xml" /data/local/tmp/cut.xml >/dev/null; adb.exe $S push "$T/voice.xml" /data/local/tmp/voice.xml >/dev/null; adb.exe $S push "$T/audio/$TRACK.wav" /data/local/tmp/test.wav >/dev/null
+[ -n "$LEVEL" ] && adb.exe $S push "$SP/$N.xml" /data/local/tmp/level.xml >/dev/null
 for p in tv.nomusic tv.nomusic.testplayer; do adb.exe $S uninstall $p >/dev/null 2>&1; done
 adb.exe $S install -r -g "$A1" | grep -v -e Success -e Performing; adb.exe $S install -r "$A2" | grep -v -e Success -e Performing
 adb.exe $S shell 'run-as tv.nomusic.testplayer sh -c "mkdir -p files; cat > files/test.wav" < /data/local/tmp/test.wav; pm grant tv.nomusic android.permission.DUMP; appops set tv.nomusic PROJECT_MEDIA allow; appops set tv.nomusic SYSTEM_ALERT_WINDOW allow'
-adb.exe $S shell "am force-stop tv.nomusic; run-as tv.nomusic sh -c 'mkdir -p files shared_prefs; $PREP'; vol() { dumpsys audio | grep -A6 STREAM_MUSIC: | grep -m1 streamVolume | tr -dc 0-9; }; for k in \$(seq 40); do v=\$(vol); [ \$v -eq $VOL ] && break; [ \$v -gt $VOL ] && input keyevent KEYCODE_VOLUME_DOWN || input keyevent KEYCODE_VOLUME_UP; done; am start -n tv.nomusic/.MainActivity >/dev/null 2>&1; sleep 4; input keyevent KEYCODE_DPAD_CENTER; sleep 4; dumpsys audio | grep -A6 STREAM_MUSIC: | grep streamVolume" > "$SP/$N.vol"
+adb.exe $S shell "setprop log.tag.NoMusicDet DEBUG; am force-stop tv.nomusic; run-as tv.nomusic sh -c 'mkdir -p files shared_prefs; $PREP'; vol() { dumpsys audio | grep -A6 STREAM_MUSIC: | grep -m1 streamVolume | tr -dc 0-9; }; for k in \$(seq 40); do v=\$(vol); [ \$v -eq $VOL ] && break; [ \$v -gt $VOL ] && input keyevent KEYCODE_VOLUME_DOWN || input keyevent KEYCODE_VOLUME_UP; done; am start -n tv.nomusic/.MainActivity >/dev/null 2>&1; sleep 4; input keyevent KEYCODE_DPAD_CENTER; sleep 4; dumpsys audio | grep -A6 STREAM_MUSIC: | grep streamVolume" > "$SP/$N.vol"
 [ -n "$LAG" ] && adb.exe $S shell "am start -n tv.nomusic/.LagActivity --ei ms $LAG >/dev/null; sleep 2; logcat -d -s NoMusic | grep lag="
 adb.exe $S logcat -c; A=$(stat -c %s "$W")
 adb.exe $S shell am start -n tv.nomusic.testplayer/.PlayActivity --es file test.wav >/dev/null 2>&1

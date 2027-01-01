@@ -98,9 +98,6 @@ class VisualizerSource(private val ring: FloatRing, private val outputMs: () -> 
         private set
     @Volatile var gaps = 0
         private set
-    /** Опоздание, с которым получаем звук, мс; -1, если система не дала его уменьшить. */
-    @Volatile var lagMs = -1
-        private set
 
     fun start() {
         if (running) return
@@ -174,7 +171,7 @@ class VisualizerSource(private val ring: FloatRing, private val outputMs: () -> 
                     prevT = 0L
                     Log.i(TAG, "visualizer lag ${lag.ms} ms, gaps $was")
                 }
-                lagMs = if (VisualizerLag.set(lag.ms)) lag.ms else -1
+                VisualizerLag.set(lag.ms)
             }
             val status = vis.getWaveForm(cur)
             check(status == Visualizer.SUCCESS) { "getWaveForm: $status" }

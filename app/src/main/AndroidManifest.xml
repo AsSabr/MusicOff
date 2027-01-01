@@ -25,6 +25,12 @@
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent><action android:name="android.media.browse.MediaBrowserService" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <!-- Без значка: приём видео с телефона и каналы TCL. -->
+        <package android:name="com.google.android.apps.mediashell" />
+        <package android:name="com.mediatek.AirplayAPK" />
+        <package android:name="com.tcl.miracast" />
+        <package android:name="com.tcl.channelplus" />
     </queries>
 
     <application

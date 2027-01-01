@@ -34,7 +34,7 @@ App languages: English (default), Русский, Türkçe, العربية.
 
    ```
    adb connect TV_ADDRESS
-   adb install -r -g MusicOff-1.8.apk
+   adb install -r -g MusicOff-v1.apk
    ```
 
    Ключ `-g` сразу даёт приложению все нужные доступы, и они не пропадают при отключении питания.
@@ -53,9 +53,11 @@ App languages: English (default), Русский, Türkçe, العربية.
    Open MusicOff, choose the language in the Language row, press “Turn on” and allow audio recording. The microphone is
    not used: Android requires this permission to listen to the sound of the device itself.
 
-5. Если ставили без `-g`: для автозапуска, значка, подписи и окна отладки дайте «Доступ: поверх других приложений».
+5. Если ставили без `-g`: для автозапуска, значка, подписи и вопроса о новом приложении дайте доступ «Поверх
+   приложений».
 
-   If you installed it without `-g`: for autostart, the icon, on-screen messages and the debug window, grant “Access: display over other apps”.
+   If you installed it without `-g`: for autostart, the icon, on-screen messages and the question about a new app, grant
+   “Show over apps”.
 
    После этого перезагрузите устройство через его настройки. Android 14 сохраняет выданный доступ не сразу, а примерно
    через полчаса: если раньше выключить устройство из розетки, доступ пропадёт.
@@ -83,17 +85,39 @@ App languages: English (default), Русский, Türkçe, العربية.
    adb shell appops write-settings
    ```
 
-6. Если ставили без `-g`: чтобы не трогать звук в выбранных приложениях, дайте «Доступ: статистика использования».
+6. Если ставили без `-g`: чтобы музыка убиралась только в выбранных приложениях, дайте «Доступ к статистике».
 
-   If you installed it without `-g`: to leave the sound of chosen apps alone, grant “Access: usage statistics”.
+   If you installed it without `-g`: to remove music only in the chosen apps, grant “App usage access”.
 
-### Режим вырезания / Removing music under speech
+### Приложения / Apps
 
-Экспериментальный режим для Android 10+: музыка вырезается из-под речи. Один раз выполните на компьютере команды ниже,
-потом выберите в приложении «Режим» → «Вырезать музыку из-под речи».
+Музыка убирается только в выбранных приложениях. При первом запуске MusicOff сам выбирает установленные приложения для
+видео и музыки: YouTube, онлайн-кинотеатры, плееры, ТВ-каналы, браузеры, трансляцию с телефона. В остальных звук не
+меняется. О новом таком приложении MusicOff спросит, когда вы его откроете. Если он его не узнал, включите сами:
+«Приложения» → «Показать все».
 
-An experimental mode for Android 10+: music is removed from under speech. Run the commands below once on a computer, then
-choose “Mode” → “Remove music under speech” in the app.
+Music is removed only in the chosen apps. On the first start MusicOff itself chooses the installed video and music apps:
+YouTube, streaming services, players, TV channels, browsers, casting from a phone. The sound of other apps is left alone.
+MusicOff will ask about a new app of this kind when you open it. If it does not recognize one, turn it on yourself:
+“Apps” → “Show all”.
+
+### Режимы / Modes
+
+- **Заглушать** (по умолчанию): пока играет музыка, весь звук молчит, а когда начинают говорить, возвращается.
+  Подходит любому устройству и ничего не требует.
+
+  **Mute** (default): while music plays, all sound is silent, and it comes back when someone starts talking. Works on any
+  device and needs nothing else.
+
+- **Вырезать** (Android 10+, экспериментальный): убирается только музыка, а речь, удары, шаги, животные и другие звуки
+  остаются. Нужен компьютер один раз и достаточно быстрое устройство.
+
+  **Remove** (Android 10+, experimental): only the music is removed, while speech, impacts, steps, animals and other
+  sounds stay. Needs a computer once and a fast enough device.
+
+Для режима «Вырезать» один раз выполните на компьютере команды ниже, потом выберите в приложении «Режим» → «Вырезать».
+
+For the “Remove” mode, run the commands below once on a computer, then choose “Mode” → “Remove” in the app.
 
 ```
 adb shell pm grant tv.nomusic android.permission.DUMP
@@ -103,6 +127,14 @@ adb shell appops set tv.nomusic PROJECT_MEDIA allow
 Вторая команда убирает запрос согласия на захват звука при каждом включении устройства.
 
 The second command removes the sound capture prompt that would otherwise appear every time the device is turned on.
+
+### Громкость музыки / Music volume
+
+Музыку можно не убирать совсем, а оставить тихой: «Громкость музыки» → 5, 15, 30 или 50% от обычной. В режиме
+«Заглушать» так же тихо остаётся и всё, что звучит вместе с музыкой.
+
+Music does not have to disappear: “Music volume” → 5, 15, 30 or 50% of normal. In the “Mute” mode everything heard along
+with the music stays at the same low volume.
 
 ## Что видно на экране / What you see on the screen
 
@@ -114,16 +146,48 @@ The second command removes the sound capture prompt that would otherwise appear 
 
   **Message next to the icon**: music is being muted, lowered or removed right now.
 
-- **Окно отладки слева вверху**: что приложение слышит, что решило, как быстро, и подсказка (⚠), если что-то не так.
+И то и другое отключается в настройках. Когда вы выбираете строку настроек, слева видно, что она делает.
 
-  **Debug window in the top left corner**: what the app hears, what it decided, how fast, and a hint (⚠) if something
-  is wrong.
-
-Каждое отключается отдельной строкой в настройках.
-
-Each of them can be turned off with its own row in the settings.
+Both can be turned off in the settings. When you select a settings row, its description is shown on the left.
 
 ## Известные ограничения / Known limitations
+
+В обоих режимах / In both modes:
+
+- Звук, который устройство отдаёт на ресивер или саундбар в Dolby/DTS, не проходит через Android. Выберите в
+  настройках звука устройства формат PCM или «Стерео».
+
+  Sound that the device sends to a receiver or soundbar as Dolby/DTS does not pass through Android. Choose PCM or Stereo
+  in the device sound settings.
+
+- Пение похоже на речь, поэтому куски песен со словами могут проходить.
+
+  Singing is similar to speech, so parts of songs with words may come through.
+
+В режиме «Вырезать» / In the “Remove” mode:
+
+- Звук выходит с небольшой задержкой, примерно 0,2–0,3 с.
+
+  The sound comes out with a small delay, about 0.2–0.3 s.
+
+- Вместе с другими звуками иногда слышно немного музыки, а в ритмичных песнях проскакивают отдельные удары барабанов.
+  Ровный шум, например дождь или ветер, под громкую музыку может пропадать. Если это мешает, выберите «Другие звуки» →
+  «Убирать».
+
+  A little music sometimes comes through with the other sounds, and single drum hits slip through in rhythmic songs.
+  Steady noise such as rain or wind may disappear under loud music. If the leftovers bother you, choose “Other sounds” →
+  “Remove”.
+
+- В приложениях, запретивших захват звука (например, Netflix), музыку вырезать нельзя: она заглушается.
+
+  In apps that forbid sound capture (Netflix, for example), music cannot be removed: it is muted instead.
+
+- На медленном устройстве приложение само переходит на более простую модель: голос остаётся, но музыки под ним слышно
+  больше.
+
+  On a slow device the app switches to a simpler model by itself: the voice stays, but more music is heard under it.
+
+В режиме «Заглушать» / In the “Mute” mode:
 
 - Музыка заглушается примерно через секунду: столько звука нужно модели. Голос возвращается быстрее, обычно за
   0,1 с (замер на эмуляторе), даже если он тише музыки. Иногда приложение принимает за голос ноту, и тогда музыка
@@ -133,32 +197,23 @@ Each of them can be turned off with its own row in the settings.
   0.1 s (measured on an emulator), even when it is quieter than the music. Sometimes the app takes a note for a voice,
   and then music slips through: usually for a third of a second, rarely for almost a second.
 
-- Быстрый возврат голоса может принять пение за речь и пропустить куски песни со словами. Если это мешает, выберите
-  «Возврат голоса» → «Осторожно»: песни глушатся лучше, но речь за громкой музыкой часто теряется.
+- Быстрый возврат голоса чаще принимает пение за речь. Если это мешает, выберите «Возврат голоса» → «Осторожный»:
+  песни глушатся лучше, но речь за громкой музыкой часто теряется.
 
-  The fast voice return can mistake singing for speech and let parts of a song with words through. If this bothers you,
-  choose “How the voice comes back” → “Careful”: songs are muted better, but speech over loud music is often lost.
+  The fast voice return mistakes singing for speech more often. If this bothers you, choose “Voice return” → “Careful”:
+  songs are muted better, but speech over loud music is often lost.
 
 - В разговоре звук остаётся включённым ещё полторы секунды после последней фразы, чтобы он не дёргался в паузах.
-  Музыка в эти полторы секунды слышна.
+  Музыка в это время слышна, а потом плавно стихает.
 
   In a conversation the sound stays on for one and a half seconds after the last phrase, so that it does not cut in and
-  out during pauses. Music can be heard during that time.
+  out during pauses. Music can be heard during that time and then fades out.
 
-- Звук, который устройство отдаёт на ресивер или саундбар в Dolby/DTS, не проходит через Android. Выберите в
-  настройках звука устройства формат PCM или «Стерео».
+- Вместе с музыкой пропадают и другие звуки, которые звучат одновременно с ней: гром, дождь, шаги. Если они важны,
+  выберите режим «Вырезать» или оставьте музыку тихой.
 
-  Sound that the device sends to a receiver or soundbar as Dolby/DTS does not pass through Android. Choose PCM or Stereo
-  in the device sound settings.
-
-- Под речью вырезание ослабляет музыку примерно на 8 дБ, а не убирает совсем, и добавляет около 0,3 с задержки звука.
-
-  Under speech, removal makes music about 8 dB quieter rather than removing it completely, and delays the sound by about
-  0.3 s.
-
-- В приложениях, запретивших захват звука, музыку вырезать нельзя: она заглушается.
-
-  In apps that forbid sound capture, music cannot be removed: it is muted instead.
+  Other sounds that play together with the music disappear too: thunder, rain, footsteps. If they matter to you, choose
+  the “Remove” mode or keep the music quiet.
 
 ## Как устроено / How it works
 
@@ -170,9 +225,11 @@ Each of them can be turned off with its own row in the settings.
 | Выделение голоса<br>Voice extraction | `Gtcrn.kt`, `Separator.kt` | Модель GTCRN, посчитанная напрямую на Kotlin: в 8 раз быстрее универсального движка<br>GTCRN model computed directly in Kotlin: 8 times faster than a general-purpose engine |
 | Решение<br>Decision | `Decider.kt` | Музыка, речь под музыку или музыки нет; проверяет быстрый голос<br>Music, speech over music or no music; double-checks the fast voice |
 | Заглушение<br>Muting | `Muter.kt` | `DynamicsProcessing` на сессии 0; запасной вариант: громкость<br>`DynamicsProcessing` on session 0; the fallback is the volume |
-| Вырезание<br>Removal | `CutEngine.kt`, `Sessions.kt` | Захват звука, модель GTCRN, проигрывание только голоса<br>Sound capture, GTCRN model, playing back only the voice |
-| Служба и экраны<br>Service and screens | `GuardService.kt`, `MainActivity.kt`, `AppsActivity.kt` | Работа в фоне, настройки, список приложений<br>Background work, settings, list of apps |
-| Поверх приложений<br>Over other apps | `Overlay.kt`, `Diagnostics.kt` | Значок в углу, подпись, окно отладки<br>Corner icon, message, debug window |
+| Вырезание<br>Removal | `CutEngine.kt`, `DeepVoice.kt`, `Sessions.kt` | Захватывает звук, отделяет голос двумя моделями (DPDFNet убирает музыку, GTCRN не теряет слов) и проигрывает его вместо оригинала<br>Captures the sound, separates the voice with two models (DPDFNet removes the music, GTCRN does not lose words) and plays it instead of the original |
+| Другие звуки<br>Other sounds | `OtherSounds.kt` | Возвращает под музыку то, что заметно громче обычного уровня последней секунды: удары, шаги, животных<br>Brings back what stands out from the usual level of the last second: impacts, steps, animals |
+| Служба и экраны<br>Service and screens | `GuardService.kt`, `MainActivity.kt` | Работа в фоне, настройки<br>Background work, settings |
+| Приложения<br>Apps | `Apps.kt`, `AppsActivity.kt` | Узнаёт приложения для видео, показывает выбор, следит, чей звук играет<br>Recognizes video apps, shows the choice, tracks whose sound is playing |
+| Поверх приложений<br>Over other apps | `Overlay.kt` | Значок в углу, подпись, вопрос о новом приложении<br>Corner icon, message, question about a new app |
 | Языки<br>Languages | `Lang.kt`, `res/values*` | Язык выбирается в приложении, по умолчанию английский<br>The language is chosen in the app, English by default |
 
 Android отдаёт `Visualizer` звук с опозданием на всю задержку звукового тракта (на телевизоре это могут быть сотни
@@ -198,6 +255,12 @@ You need JDK 17, Gradle 8.11.1 and Android SDK 35.
 gradle :app:testDebugUnitTest :app:assembleRelease
 ```
 
+Выпуски называются `v1`, `v2`, пробные сборки между ними `v1-test1`, `v1-test2`. Версии 1.0–1.8 были пробными и вышли
+раньше `v1`. Порядок обновлений задаёт `versionCode`, он всегда растёт.
+
+Releases are named `v1`, `v2`; test builds between them are `v1-test1`, `v1-test2`. Versions 1.0–1.8 were test builds made
+before `v1`. The update order is set by `versionCode`, which always grows.
+
 `NOMUSIC_BUILD_DIR` задаёт короткую папку сборки, если путь к проекту слишком длинный для Windows.
 
 `NOMUSIC_BUILD_DIR` sets a short build folder if the project path is too long for Windows.
@@ -216,7 +279,8 @@ in [tools/README.md](tools/README.md) (in Russian).
 
 ## Модели / Models
 
-- YAMNet, Google, Apache License 2.0
+- YAMNet, Google, Apache License 2.0 ([LICENSE-apache-2.0.txt](app/src/main/assets/LICENSE-apache-2.0.txt))
+- DPDFNet, Ceva, Apache License 2.0 (веса сжаты до 8 бит / weights quantized to 8 bits)
 - GTCRN, Rong Xiaobin, MIT ([LICENSE-gtcrn.txt](app/src/main/assets/LICENSE-gtcrn.txt))
 
   Веса для `Gtcrn.kt` лежат в `gtcrn.bin`. Их готовит `tools/gtcrn.js` из файла `gtcrn_simple.onnx` авторов модели.
