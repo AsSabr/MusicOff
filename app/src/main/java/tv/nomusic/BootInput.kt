@@ -11,8 +11,9 @@ import java.io.File
 /**
  * Пустой «ТВ-вход», нужен только для автозапуска на телевизорах TCL. Он ничего не показывает и не принимает.
  *
- * Менеджер запуска TCL (TclAppBoot) не передаёт сторонним приложениям сигнал о включении, а выданное через adb
- * разрешение AUTO_START сам сбрасывает. Приложения, у которых есть ТВ-вход, он, по отзывам владельцев, пропускает.
+ * Менеджер запуска TCL (TclAppBoot) не даёт системе запускать сторонние приложения при включении. Для приложений с
+ * ТВ-входом он, по отзывам владельцев, делает исключение, но только для служб: сигнал о включении (проверено на
+ * Smart TV Pro, Android 14) не доходит и до них. Поэтому запускает приложение BootJob, а вход открывает ему дорогу.
  * На других устройствах вход выключен, и в списке входов его нет.
  */
 class BootInput : TvInputService() {
@@ -21,9 +22,12 @@ class BootInput : TvInputService() {
     companion object {
         fun isTcl(maker: String?, brand: String?) = listOf(maker, brand).any { it.equals("TCL", ignoreCase = true) }
 
-        /** Файл force_tcl в папке приложения включает вход на любом устройстве: нужен только для проверки. */
+        /** Нужен ли обход. Файл force_tcl в папке приложения включает его на любом устройстве, только для проверки. */
+        fun wanted(context: Context) =
+            isTcl(Build.MANUFACTURER, Build.BRAND) || File(context.filesDir, "force_tcl").exists()
+
         fun set(context: Context, autoStart: Boolean) {
-            val on = autoStart && (isTcl(Build.MANUFACTURER, Build.BRAND) || File(context.filesDir, "force_tcl").exists())
+            val on = autoStart && wanted(context)
             val state = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
             runCatching {
                 val me = ComponentName(context, BootInput::class.java)

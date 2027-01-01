@@ -34,7 +34,7 @@ App languages: English (default), Русский, Türkçe, العربية.
 
    ```
    adb connect TV_ADDRESS
-   adb install -r -g MusicOff-1.5.apk
+   adb install -r -g MusicOff-1.8.apk
    ```
 
    Ключ `-g` сразу даёт приложению все нужные доступы, и они не пропадают при отключении питания.
@@ -64,14 +64,16 @@ App languages: English (default), Русский, Türkçe, العربية.
    hour: if the device is unplugged before that, the access is lost.
 
    Телевизоры TCL не дают сторонним приложениям запускаться при включении. Для них в MusicOff есть обход: после
-   установки один раз откройте приложение. Если автозапуск всё равно не работает, разрешите его в программе Safety Guard
-   (Permission Shield → Auto Launch Permission: Auto Manager выключить, MusicOff включить). Если такого пункта нет,
-   выполните на компьютере команды ниже. Из первых двух одна ответит ошибкой, это нормально: название зависит от
-   прошивки. Третья сохраняет разрешение, без неё оно может пропасть при выключении.
+   установки один раз откройте приложение и проверьте, что оно включено. После включения ТВ оно запускается само в
+   течение двух минут. Если автозапуск всё равно не работает, разрешите его в программе Safety Guard (Permission Shield
+   → Auto Launch Permission: Auto Manager выключить, MusicOff включить). Если такого пункта нет, выполните на
+   компьютере команды ниже. Из первых двух одна ответит ошибкой, это нормально: название зависит от прошивки. Третья
+   сохраняет разрешение, без неё оно может пропасть при выключении.
 
-   TCL TVs do not let third-party apps start when the TV turns on. MusicOff has a workaround for them: open the app once
-   after installing it. If autostart still does not work, allow it in the Safety Guard app (Permission Shield → Auto
-   Launch Permission: turn Auto Manager off, turn MusicOff on). If there is no such item, run the commands below on a
+   TCL TVs do not let third-party apps start when the TV turns on. MusicOff has a workaround for them: open the app
+   once after installing it and check that it is turned on. It then starts by itself within two minutes after the TV
+   turns on. If autostart still does not work, allow it in the Safety Guard app (Permission Shield → Auto Launch
+   Permission: turn Auto Manager off, turn MusicOff on). If there is no such item, run the commands below on a
    computer. One of the first two will report an error, which is fine: the name depends on the firmware. The third one
    saves the permission, which may otherwise be lost when the TV is turned off.
 

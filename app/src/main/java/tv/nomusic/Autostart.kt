@@ -42,6 +42,15 @@ object Autostart {
         return SystemClock.elapsedRealtime() > BOOT_WAIT_MS && boots(context) > prefs.bootSeen
     }
 
+    /** Устройство включилось: поднимаем службу, а если с первого раза не выйдет, попробуем через минуту. */
+    fun start(context: Context) {
+        noteBoot(context)
+        val prefs = Prefs(context)
+        if (!prefs.enabled || !prefs.autoStart) return
+        watch(context, true)
+        launch(context)
+    }
+
     /** Пока приложение включено, раз в минуту проверяем, не закрыл ли его телевизор, например пока спал. */
     fun watch(context: Context, on: Boolean) {
         val alarms = context.getSystemService(AlarmManager::class.java)
@@ -52,6 +61,7 @@ object Autostart {
         // Обычный, не будящий таймер: спящий телевизор он не включит, а сработает сразу после пробуждения.
         if (on) alarms.setRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + CHECK_MS, CHECK_MS, check)
         else alarms.cancel(check)
+        BootJob.set(context, on && BootInput.wanted(context))
     }
 
     /** true, если службу надо поднять: её включили, но сейчас она не работает, а экран горит. */
@@ -64,11 +74,7 @@ class BootReceiver : BroadcastReceiver() {
         val prefs = Prefs(context)
         Log.i("NoMusic", "autostart: ${intent.action} enabled=${prefs.enabled}/${prefs.autoStart} phase=${GuardState.current.phase}")
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == "android.intent.action.QUICKBOOT_POWERON") {
-            Autostart.noteBoot(context)
-            if (prefs.enabled && prefs.autoStart) {
-                Autostart.watch(context, true) // если с первого раза не выйдет, попробуем через минуту
-                Autostart.launch(context)
-            }
+            Autostart.start(context)
         } else if (Autostart.needed(context, prefs)) Autostart.launch(context)
     }
 }

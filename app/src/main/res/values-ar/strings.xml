@@ -42,6 +42,7 @@
     <string name="debug">نافذة التشخيص فوق التطبيقات</string>
     <string name="autostart">التشغيل عند تشغيل الجهاز</string>
     <string name="autostart_blocked">لا يوجد إذن. اختر لمنح «إذن: الظهور فوق التطبيقات الأخرى»</string>
+    <string name="autostart_off">مفعّل، لكن MusicOff متوقف الآن، لذلك لن يبدأ تلقائيًا</string>
     <string name="autostart_forbidden">مفعّل، لكن الجهاز لم يسمح للتطبيق بالبدء. اسمح بالتشغيل التلقائي من إعدادات الجهاز (في أجهزة TCL من تطبيق Safety Guard) أو نفّذ على الكمبيوتر:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
     <string name="access_overlay">إذن: الظهور فوق التطبيقات الأخرى</string>
     <string name="access_overlay_why">مطلوب للأيقونة والرسائل والتشغيل التلقائي</string>

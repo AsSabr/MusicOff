@@ -42,6 +42,7 @@
     <string name="debug">Uygulamaların üzerinde hata ayıklama penceresi</string>
     <string name="autostart">Cihaz açıldığında başlat</string>
     <string name="autostart_blocked">Erişim yok. “Erişim: diğer uygulamaların üzerinde göster” iznini vermek için seçin</string>
+    <string name="autostart_off">Açık, ama MusicOff şu anda kapalı, bu yüzden kendiliğinden başlamaz</string>
     <string name="autostart_forbidden">Açık, ama cihaz uygulamanın başlamasına izin vermedi. Cihaz ayarlarından otomatik başlatmaya izin verin (TCL’de Safety Guard uygulamasında) ya da bilgisayarda çalıştırın:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
     <string name="access_overlay">Erişim: diğer uygulamaların üzerinde göster</string>
     <string name="access_overlay_why">Simge, bildirim ve otomatik başlatma için gerekli</string>

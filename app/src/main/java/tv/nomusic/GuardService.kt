@@ -82,6 +82,7 @@ class GuardService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (!prefs.enabled) Autostart.noteBoot(this) // было выключено, значит и запускаться само не должно было
         prefs.enabled = true
         if (detector == null) startEngine()
         setupCut(consent)

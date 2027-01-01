@@ -49,12 +49,16 @@
         <service android:name=".GuardService" android:exported="false"
             android:foregroundServiceType="microphone|mediaProjection" />
 
-        <!-- Пустой ТВ-вход для автозапуска на TCL. Приложение само включает его и только там, см. BootInput.kt. -->
+        <!-- Пустой ТВ-вход для автозапуска на TCL. Приложение само включает его и только там, см. BootInput.kt.
+             directBootAware ставить нельзя: TCL собирает в свой список только входы без него (проверено на ТВ). -->
         <service android:name=".BootInput" android:enabled="false" android:exported="true"
             android:permission="android.permission.BIND_TV_INPUT">
             <intent-filter><action android:name="android.media.tv.TvInputService" /></intent-filter>
             <meta-data android:name="android.media.tv.input" android:resource="@xml/boot_input" />
         </service>
+
+        <service android:name=".BootJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

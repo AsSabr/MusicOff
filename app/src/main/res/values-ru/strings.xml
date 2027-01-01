@@ -42,6 +42,7 @@
     <string name="debug">Окно отладки поверх приложений</string>
     <string name="autostart">Запускать при включении устройства</string>
     <string name="autostart_blocked">Нет доступа. Нажмите, чтобы дать «Доступ: поверх других приложений»</string>
+    <string name="autostart_off">Включено, но сейчас MusicOff выключен, поэтому сам он не запустится</string>
     <string name="autostart_forbidden">Включено, но устройство не дало приложению запуститься. Разрешите автозапуск в настройках устройства (на TCL в программе Safety Guard) или выполните на компьютере:\nadb shell appops set tv.nomusic AUTO_START allow\nadb shell appops write-settings</string>
     <string name="access_overlay">Доступ: поверх других приложений</string>
     <string name="access_overlay_why">Нужен для значка, подписи и автозапуска</string>

@@ -43,6 +43,7 @@ class MainActivity : GuardActivity() {
     private lateinit var usageAccess: Row
     private val observer: (GuardState.Snapshot) -> Unit = { render(it) }
     private var opened = false
+    private var wasOff: Boolean? = null
     /** Доступ дали или отняли, пока экран открыт (настройки ТВ бывают панелью сбоку). */
     private val accessWatch = AppOpsManager.OnOpChangedListener { _, _ -> runOnUiThread { refresh(); render(GuardState.current) } }
 
@@ -62,8 +63,10 @@ class MainActivity : GuardActivity() {
         root.addView(ScrollView(this).apply { addView(rows()); isVerticalScrollBarEnabled = false },
             if (wide) LinearLayout.LayoutParams(0, MATCH_PARENT, 1.25f) else LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
-        // После смены языка экран создаётся заново: остаёмся на той же строке.
-        (if (state == null) toggle else language).requestFocus()
+        // Если приложение уже включено или сейчас включится само, первая кнопка значит «Выключить», и привычное
+        // нажатие ОК выключило бы его. После смены языка экран создаётся заново: остаёмся на той же строке.
+        val on = GuardState.current.phase != Phase.OFF || Autostart.needed(this, prefs)
+        (if (state == null && !on) toggle else language).requestFocus()
     }
 
     private fun statusPanel() = LinearLayout(this).apply {
@@ -154,6 +157,7 @@ class MainActivity : GuardActivity() {
         debug.value = onScreen(prefs.debug)
         autostart.value = when {
             prefs.autoStart && !Autostart.allowed(this) -> getString(R.string.autostart_blocked)
+            prefs.autoStart && !prefs.enabled -> getString(R.string.autostart_off)
             prefs.autoStart && Autostart.blocked(this) -> getString(R.string.autostart_forbidden)
             else -> onOff(prefs.autoStart)
         }
@@ -167,7 +171,9 @@ class MainActivity : GuardActivity() {
     private fun access(ok: Boolean, why: Int) = if (ok) getString(R.string.granted) else getString(why)
 
     private fun render(s: GuardState.Snapshot) {
-        toggle.title = getString(if (s.phase == Phase.OFF) R.string.turn_on else R.string.turn_off)
+        val off = s.phase == Phase.OFF
+        if (off != wasOff) { wasOff = off; refresh() } // строка автозапуска зависит от того, включено ли приложение
+        toggle.title = getString(if (off) R.string.turn_on else R.string.turn_off)
         status.setText(Diagnostics.phaseText(s.phase))
         detail.text = listOfNotNull(
             s.app?.let { getString(R.string.now_app, it) },
