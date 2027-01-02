@@ -1,10 +1,10 @@
 # MusicOff
 
 Приложение для Android TV / Google TV и телефонов (Android 9+). Слушает общий звук устройства, находит музыку и
-в реальном времени заглушает или вырезает её. Речь, природа и другие звуки остаются.
+в реальном времени заглушает или вырезает её. Речь остаётся, а в режиме «Вырезать» остаются и другие звуки под музыку.
 
 An app for Android TV / Google TV and phones (Android 9+). It listens to the overall sound of the device, finds music
-and mutes or removes it in real time. Speech, nature and other sounds stay.
+and mutes or removes it in real time. Speech stays, and in the “Remove” mode so do other sounds heard over the music.
 
 Всё работает на самом устройстве: разрешения на доступ в интернет нет, звук не записывается и никуда не отправляется.
 
@@ -26,15 +26,15 @@ App languages: English (default), Русский, Türkçe, العربية.
    On the TV: Settings → System → About → press the build number 7 times. “Developer options” will appear; turn on
    “USB debugging” or “Wireless debugging” there.
 
-3. На компьютере в той же сети выполните команды ниже. Адрес ТВ виден в его настройках сети, `adb` входит в Android
-   SDK Platform-Tools.
+3. На компьютере в той же сети выполните команды ниже. Вместо `TV_ADDRESS` подставьте адрес ТВ из его настроек сети,
+   вместо `FILE.apk` скачанный файл. `adb` входит в Android SDK Platform-Tools.
 
-   On a computer in the same network, run the commands below. The TV address is shown in its network settings; `adb` is
-   part of Android SDK Platform-Tools.
+   On a computer in the same network, run the commands below. Replace `TV_ADDRESS` with the TV address from its network
+   settings and `FILE.apk` with the downloaded file. `adb` is part of Android SDK Platform-Tools.
 
    ```
    adb connect TV_ADDRESS
-   adb install -r -g MusicOff-v1.apk
+   adb install -r -g FILE.apk
    ```
 
    Ключ `-g` сразу даёт приложению все нужные доступы, и они не пропадают при отключении питания.
@@ -47,17 +47,23 @@ App languages: English (default), Русский, Türkçe, العربية.
    If the TV asks for a pairing code, run `adb pair ADDRESS:PORT CODE` first. Without a computer: copy the APK to a USB
    drive and open it with a file manager on the TV.
 
-4. Откройте MusicOff, выберите язык в строке Language, нажмите «Включить» и разрешите запись звука. Микрофон не
-   используется: Android требует это разрешение, чтобы слушать звук самого устройства.
+4. Откройте MusicOff, выберите язык в строке Language и нажмите «Включить». Если появится запрос, разрешите запись
+   звука. Микрофон не используется: Android требует это разрешение, чтобы слушать звук самого устройства.
 
-   Open MusicOff, choose the language in the Language row, press “Turn on” and allow audio recording. The microphone is
-   not used: Android requires this permission to listen to the sound of the device itself.
+   Open MusicOff, choose the language in the Language row and press “Turn on”. If asked, allow audio recording. The
+   microphone is not used: Android requires this permission to listen to the sound of the device itself.
 
-5. Если ставили без `-g`: для автозапуска, значка, подписи и вопроса о новом приложении дайте доступ «Поверх
-   приложений».
+5. Если ставили без `-g`, дайте два доступа внизу главного экрана:
 
-   If you installed it without `-g`: for autostart, the icon, on-screen messages and the question about a new app, grant
-   “Show over apps”.
+   If you installed it without `-g`, grant two kinds of access at the bottom of the main screen:
+
+   - «Поверх приложений»: для автозапуска, значка, подписи и вопроса о новом приложении.
+
+     “Show over apps”: for autostart, the icon, on-screen messages and the question about a new app.
+
+   - «Доступ к статистике»: чтобы музыка убиралась только в выбранных приложениях.
+
+     “App usage access”: to remove music only in the chosen apps.
 
    После этого перезагрузите устройство через его настройки. Android 14 сохраняет выданный доступ не сразу, а примерно
    через полчаса: если раньше выключить устройство из розетки, доступ пропадёт.
@@ -65,7 +71,7 @@ App languages: English (default), Русский, Türkçe, العربية.
    Then restart the device from its settings. Android 14 does not save the access right away but after about half an
    hour: if the device is unplugged before that, the access is lost.
 
-   Телевизоры TCL не дают сторонним приложениям запускаться при включении. Для них в MusicOff есть обход: после
+6. Телевизоры TCL не дают сторонним приложениям запускаться при включении. Для них в MusicOff есть обход: после
    установки один раз откройте приложение и проверьте, что оно включено. После включения ТВ оно запускается само в
    течение двух минут. Если автозапуск всё равно не работает, разрешите его в программе Safety Guard (Permission Shield
    → Auto Launch Permission: Auto Manager выключить, MusicOff включить). Если такого пункта нет, выполните на
@@ -85,10 +91,6 @@ App languages: English (default), Русский, Türkçe, العربية.
    adb shell appops write-settings
    ```
 
-6. Если ставили без `-g`: чтобы музыка убиралась только в выбранных приложениях, дайте «Доступ к статистике».
-
-   If you installed it without `-g`: to remove music only in the chosen apps, grant “App usage access”.
-
 ### Приложения / Apps
 
 Музыка убирается только в выбранных приложениях. При первом запуске MusicOff сам выбирает установленные приложения для
@@ -104,10 +106,12 @@ MusicOff will ask about a new app of this kind when you open it. If it does not 
 ### Режимы / Modes
 
 - **Заглушать** (по умолчанию): пока играет музыка, весь звук молчит, а когда начинают говорить, возвращается.
-  Подходит любому устройству и ничего не требует.
+  Подходит любому устройству и ничего не требует. Пока говорят под музыку, звук немного другой: бас и тарелки убраны.
+  Это меняет строка «Речь под музыку».
 
   **Mute** (default): while music plays, all sound is silent, and it comes back when someone starts talking. Works on any
-  device and needs nothing else.
+  device and needs nothing else. While people talk over music, the sound is slightly different: bass and cymbals are cut.
+  The “Speech over music” row changes this.
 
 - **Вырезать** (Android 10+, экспериментальный): убирается только музыка, а речь, удары, шаги, животные и другие звуки
   остаются. Нужен компьютер один раз и достаточно быстрое устройство.
@@ -122,11 +126,14 @@ For the “Remove” mode, run the commands below once on a computer, then choos
 ```
 adb shell pm grant tv.nomusic android.permission.DUMP
 adb shell appops set tv.nomusic PROJECT_MEDIA allow
+adb shell appops write-settings
 ```
 
-Вторая команда убирает запрос согласия на захват звука при каждом включении устройства.
+Первая команда не нужна, если ставили с `-g`. Вторая убирает запрос согласия на захват звука при каждом включении
+устройства, третья сразу сохраняет это разрешение.
 
-The second command removes the sound capture prompt that would otherwise appear every time the device is turned on.
+The first command is not needed if you installed with `-g`. The second one removes the sound capture prompt that would
+otherwise appear every time the device is turned on, and the third one saves this permission right away.
 
 ### Громкость музыки / Music volume
 
@@ -146,9 +153,9 @@ with the music stays at the same low volume.
 
   **Message next to the icon**: music is being muted, lowered or removed right now.
 
-И то и другое отключается в настройках. Когда вы выбираете строку настроек, слева видно, что она делает.
+И то и другое отключается в настройках. Когда вы выбираете строку настроек, рядом видно, что она делает.
 
-Both can be turned off in the settings. When you select a settings row, its description is shown on the left.
+Both can be turned off in the settings. When you select a settings row, its description is shown next to the list.
 
 ## Известные ограничения / Known limitations
 
@@ -221,7 +228,7 @@ Both can be turned off in the settings. When you select a settings row, its desc
 |---|---|---|
 | Прослушивание<br>Listening | `VisualizerSource.kt` | Берёт общий звук через `Visualizer` (сессия 0) и склеивает снимки в поток<br>Takes the overall sound from `Visualizer` (session 0) and stitches the snapshots into a stream |
 | Распознавание<br>Recognition | `Classifier.kt`, `Detector.kt` | Модель YAMNet, 5 проверок в секунду, а пока звучит музыка, до 20: ещё и по звуку без музыки<br>YAMNet model, 5 checks per second, up to 20 while music is playing: it also checks the music-free sound |
-| Быстрый голос<br>Fast voice | `VoiceSpotter.kt` | Всё время отделяет голос от музыки моделью GTCRN. Как только голоса прибавилось, возвращает звук, а YAMNet по звуку без музыки проверяет, что это речь<br>Separates the voice from the music all the time with the GTCRN model. As soon as there is more voice, brings the sound back, and YAMNet then checks the music-free sound for speech |
+| Быстрый голос<br>Fast voice | `VoiceSpotter.kt` | В режиме «Заглушать» отделяет голос от музыки моделью GTCRN. Как только голоса прибавилось, возвращает звук, а YAMNet по звуку без музыки проверяет, что это речь<br>In the “Mute” mode, separates the voice from the music with the GTCRN model. As soon as there is more voice, brings the sound back, and YAMNet then checks the music-free sound for speech |
 | Выделение голоса<br>Voice extraction | `Gtcrn.kt`, `Separator.kt` | Модель GTCRN, посчитанная напрямую на Kotlin: в 8 раз быстрее универсального движка<br>GTCRN model computed directly in Kotlin: 8 times faster than a general-purpose engine |
 | Решение<br>Decision | `Decider.kt` | Музыка, речь под музыку или музыки нет; проверяет быстрый голос<br>Music, speech over music or no music; double-checks the fast voice |
 | Заглушение<br>Muting | `Muter.kt` | `DynamicsProcessing` на сессии 0; запасной вариант: громкость<br>`DynamicsProcessing` on session 0; the fallback is the volume |
@@ -230,6 +237,7 @@ Both can be turned off in the settings. When you select a settings row, its desc
 | Служба и экраны<br>Service and screens | `GuardService.kt`, `MainActivity.kt` | Работа в фоне, настройки<br>Background work, settings |
 | Приложения<br>Apps | `Apps.kt`, `AppsActivity.kt` | Узнаёт приложения для видео, показывает выбор, следит, чей звук играет<br>Recognizes video apps, shows the choice, tracks whose sound is playing |
 | Поверх приложений<br>Over other apps | `Overlay.kt` | Значок в углу, подпись, вопрос о новом приложении<br>Corner icon, message, question about a new app |
+| Автозапуск<br>Autostart | `Autostart.kt`, `BootInput.kt`, `BootJob.kt` | Включает службу вместе с устройством, есть обход для TCL<br>Starts the service with the device, with a workaround for TCL |
 | Языки<br>Languages | `Lang.kt`, `res/values*` | Язык выбирается в приложении, по умолчанию английский<br>The language is chosen in the app, English by default |
 
 Android отдаёт `Visualizer` звук с опозданием на всю задержку звукового тракта (на телевизоре это могут быть сотни
@@ -255,21 +263,21 @@ You need JDK 17, Gradle 8.11.1 and Android SDK 35.
 gradle :app:testDebugUnitTest :app:assembleRelease
 ```
 
-Выпуски называются `v1`, `v2`, пробные сборки между ними `v1-test1`, `v1-test2`. Версии 1.0–1.8 были пробными и вышли
-раньше `v1`. Порядок обновлений задаёт `versionCode`, он всегда растёт.
+Выпуски после `v1` называются `v1.0.1` (исправления), `v1.1.0` (новые возможности), `v2.0.0` (большие изменения).
+Пробные сборки: `v1.0.1-test1`, `v1.0.1-test2`. Порядок обновлений задаёт `versionCode`, он всегда растёт.
 
-Releases are named `v1`, `v2`; test builds between them are `v1-test1`, `v1-test2`. Versions 1.0–1.8 were test builds made
-before `v1`. The update order is set by `versionCode`, which always grows.
+Releases after `v1` are named `v1.0.1` (fixes), `v1.1.0` (new features), `v2.0.0` (major changes). Test builds:
+`v1.0.1-test1`, `v1.0.1-test2`. The update order is set by `versionCode`, which always grows.
 
 `NOMUSIC_BUILD_DIR` задаёт короткую папку сборки, если путь к проекту слишком длинный для Windows.
 
 `NOMUSIC_BUILD_DIR` sets a short build folder if the project path is too long for Windows.
 
-Подпись берётся из `keystore/keystore.properties`, в репозитории этой папки нет. Сохраните свою папку `keystore`: без
-неё нельзя выпустить обновление, которое встанет поверх установленной версии.
+Ключ подписи берётся из `keystore/keystore.properties`, в репозитории этой папки нет. Без неё сборка подписывается
+отладочным ключом и не установится поверх версии из Releases.
 
-The signature is taken from `keystore/keystore.properties`; this folder is not in the repository. Keep your own
-`keystore` folder safe: without it you cannot release an update that installs over the existing version.
+The signing key is taken from `keystore/keystore.properties`; this folder is not in the repository. Without it the build
+is signed with a debug key and will not install over the version from Releases.
 
 `testplayer` — вспомогательный проигрыватель для проверки на эмуляторе, в APK он не входит. Сценарии проверки описаны
 в [tools/README.md](tools/README.md).
